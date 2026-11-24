@@ -149,10 +149,6 @@
     .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
     .modal-close{width:38px;height:38px;border-radius:12px;background:#eef1f5}
     .modal-body{display:grid;gap:12px}
-    .service-shutdown-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px 18px;background:#eef1f5;pointer-events:auto}
-    .service-shutdown-card{width:min(440px,100%);display:grid;gap:12px;padding:28px 22px;border-radius:18px;background:#fff;border:1px solid #eaecf0;box-shadow:0 18px 50px rgba(15,23,42,.14);text-align:center}
-    .service-shutdown-card h1{font-size:24px;line-height:1.3}
-    .service-shutdown-card p{font-size:16px;color:#475467;line-height:1.6}
     @media (max-width:380px){
       .notice-row{gap:5px}
       .notice-title{font-size:13px}
@@ -167,12 +163,6 @@
   </style>
 </head>
 <body>
-<div id="serviceShutdownOverlay" class="service-shutdown-overlay" role="dialog" aria-modal="true" aria-labelledby="serviceShutdownTitle">
-  <section class="service-shutdown-card">
-    <h1 id="serviceShutdownTitle">블로그 원고 서비스 종료</h1>
-    <p>11월 중 다른 플랫폼으로 안내 드리겠습니다.</p>
-  </section>
-</div>
 <main class="app">
 
   <!-- 로그인 화면 -->
