@@ -1,0 +1,1875 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>콘텐츠 요청 앱 데모</title>
+<style>
+    *{box-sizing:border-box}
+    html,body{width:100%;max-width:100vw;min-height:100%;margin:0;overflow-x:hidden;-webkit-text-size-adjust:100%;touch-action:manipulation}
+    body{background:#eef1f5;color:#111827;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Arial,sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{border:0;cursor:pointer}
+    a{color:inherit}
+    .app{width:100vw;max-width:min(480px,100vw);min-height:100vh;margin:0 auto;background:#fff;overflow-x:hidden}
+    .screen{display:none;width:100%;max-width:100%;min-height:100vh;overflow-x:hidden}
+    .screen.active{display:flex}
+    .auth{flex-direction:column;justify-content:center;gap:22px;padding:calc(env(safe-area-inset-top) + 22px) 18px 28px}
+    .home{flex-direction:column;gap:16px;background:#f6f7f9;padding:calc(env(safe-area-inset-top) + 22px) 18px 28px}
+    .brand,.panel,.form,.page{display:grid;gap:14px;min-width:0;max-width:100%}
+    .mark{width:48px;height:48px;border-radius:14px;background:#111827;color:#fff;display:grid;place-items:center;font-size:21px;font-weight:700}
+    h1{margin:0;font-size:26px}
+    h2{margin:0;font-size:20px}
+    h3{margin:0;font-size:15px}
+    p{margin:0;color:#667085;font-size:14px;line-height:1.45}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px;border-radius:14px;background:#eef1f5}
+    .tab{min-height:42px;border-radius:11px;background:transparent;color:#667085}
+    .tab.active{background:#fff;color:#111827;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+    .field{display:grid;gap:7px}
+    label{font-size:13px;color:#344054}
+    input,select,textarea{width:100%;min-height:52px;border:1px solid #d0d5dd;border-radius:14px;background:#fff;padding:12px 14px;color:#101828;font-size:16px;outline:none}
+    textarea{min-height:112px;resize:vertical}
+    select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#667085 50%),linear-gradient(135deg,#667085 50%,transparent 50%);background-position:calc(100% - 20px) 23px,calc(100% - 14px) 23px;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
+    input:focus,select:focus,textarea:focus{border-color:#111827;box-shadow:0 0 0 3px rgba(17,24,39,.08)}
+    .primary,.secondary,.ghost{width:100%;min-height:52px;border-radius:14px}
+    .primary{background:#111827;color:#fff}
+    .secondary{background:#eef1f5;color:#111827}
+    button:disabled{opacity:.55}
+    .status{min-height:20px;color:#667085;font-size:13px;white-space:pre-wrap;line-height:1.45}
+    .status.error{color:#d92d20}
+    .status.ok{color:#067647}
+    .status.warn{color:#b54708}
+    .hint{font-size:12px;color:#98a2b3}
+    .card{border:1px solid #eaecf0;border-radius:14px;padding:14px;display:grid;gap:10px;background:#fff;min-width:0;max-width:100%}
+    .app-top,.section-head,.back-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .user-title{display:grid;gap:3px}
+    .menu-btn,.back-btn{width:44px;height:44px;border-radius:14px;background:#fff;border:1px solid #eaecf0;display:grid;place-items:center}
+    .menu-icon{width:20px;height:14px;display:grid;gap:4px}
+    .menu-icon span{display:block;height:2px;border-radius:99px;background:#111827}
+    .banner{overflow:hidden;border-radius:18px;background:#111827;color:#fff;min-height:118px;display:grid;align-content:end;padding:18px;text-align:left;width:100%;max-width:100%;min-width:0}
+    .banner-title{font-size:18px;font-weight:700}
+    .banner-desc{color:rgba(255,255,255,.75);font-size:13px;margin-top:4px}
+    .skin-banner{min-height:48px;padding:10px 13px;background:#111827;align-content:center}
+    .skin-banner .banner-title{font-size:15px}
+    .skin-home-actions{display:flex;gap:8px;align-items:stretch}
+    .skin-home-actions .skin-banner{flex:1;min-width:0}
+    .skin-final-actions{display:none;width:100%;min-height:48px;background:#35668c;border-radius:12px;overflow:hidden}
+    .skin-final-actions.active{display:grid;grid-template-columns:1fr 1fr 1fr}
+    .skin-final-actions button{min-width:0;border:0;border-left:1px solid rgba(255,255,255,.35);border-radius:0;background:transparent;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+    .skin-final-actions button:first-child{border-left:0}
+    .skin-preview-pc{width:100%;border-radius:10px}
+    .skin-preview-mobile{width:38%;margin:0 auto;border-radius:10px}
+    .skin-preview-actions{display:flex;justify-content:flex-end;gap:12px;padding-top:2px}
+    .skin-preview-actions button{width:auto;min-height:30px;padding:0;border:0;border-radius:0;background:transparent;font-size:13px;font-weight:700}
+    .skin-preview-actions .primary{color:#111827}
+    .skin-preview-actions .secondary{color:#667085}
+    .skin-revision{display:none;padding:10px;gap:8px}
+    .skin-revision.active{display:grid}
+    .skin-revision-actions{display:flex;justify-content:flex-end;gap:10px}
+    .skin-revision-actions button{width:auto;min-height:32px;padding:0;border:0;border-radius:0;background:transparent;color:#111827;font-size:13px;font-weight:700}
+    .skin-revision-actions button:last-child{color:#667085}
+    .notice-required{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:999px;background:#fff1f0;color:#d92d20;font-size:10px;font-weight:800;flex:0 0 auto}
+    .small-btn{min-height:34px;padding:7px 10px;border-radius:10px;background:#eef1f5;color:#111827;font-size:12px}
+    .list{display:grid;gap:8px;min-width:0;max-width:100%}
+    .list-item{background:#fff;border:1px solid #eaecf0;border-radius:14px;padding:13px;display:grid;gap:5px;text-decoration:none;min-width:0;max-width:100%}
+    .list-title{font-size:14px;color:#111827}
+    .list-meta{font-size:12px;color:#667085}
+    .list-meta.done{color:#d92d20;font-weight:600}
+    .notice-content{font-size:14px;color:#475467;line-height:1.55;white-space:pre-wrap}
+    .notice-image{width:100%;border-radius:12px;display:block}
+    .notice-list{margin:0;padding-left:20px;color:#475467;font-size:14px;line-height:1.55}
+    .notice-list li{margin:4px 0}
+    .notice-table-wrap{width:100%;overflow-x:auto;border:1px solid #eaecf0;border-radius:12px}
+    .notice-table{width:100%;border-collapse:collapse;min-width:320px;background:#fff;font-size:13px;color:#475467}
+    .notice-table th,.notice-table td{border:1px solid #eaecf0;padding:8px 9px;text-align:left;vertical-align:top;white-space:pre-wrap}
+    .notice-table th{background:#f9fafb;color:#344054;font-weight:700}
+    .notice-heading{margin:4px 0;color:#111827;font-weight:800;line-height:1.35}
+    .notice-heading.h1{font-size:18px}.notice-heading.h2{font-size:16px}.notice-heading.h3{font-size:15px}
+    .notice-quote{border-left:3px solid #d0d5dd;padding:6px 0 6px 10px;color:#475467;font-size:14px;line-height:1.55;white-space:pre-wrap}
+    .notice-todo{display:flex;gap:8px;align-items:flex-start;color:#475467;font-size:14px;line-height:1.55}
+    .notice-todo input{width:16px;min-height:16px;margin-top:2px;pointer-events:none}
+    .notice-link{color:#111827;text-decoration:underline;font-size:14px;word-break:break-all}
+    .notice-section{display:grid;gap:2px;background:#fff;border:1px solid #eaecf0;border-radius:14px;padding:10px 12px;min-width:0;max-width:100%}
+    .notice-section .list{gap:1px}
+    .notice-row{width:100%;min-height:32px;background:transparent;padding:2px 0;text-align:left;color:#111827;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;min-width:0;max-width:100%}
+    .notice-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .notice-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;max-width:100%}
+    .notice-date{min-width:0;color:#667085;font-size:12px;white-space:nowrap}
+    .notice-pin{color:#d92d20}
+    .notice-pagination{display:flex;justify-content:center;gap:12px;padding-top:5px}
+    .notice-pagination button{width:auto;height:auto;padding:0;border:0;border-radius:0;background:transparent;color:#98a2b3;font-size:13px}
+    .notice-pagination button.active{background:transparent;color:#111827;font-weight:800}
+    .month-group{display:grid;gap:8px}
+    .month-head{width:100%;min-height:42px;border-radius:12px;background:#eef1f5;color:#344054;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;text-align:left}
+    .month-count{font-size:12px;color:#667085;font-weight:500}
+    .month-items{display:grid;gap:8px}
+    .month-group.collapsed .month-items{display:none}
+    .empty{padding:18px;border-radius:14px;background:#fff;border:1px dashed #d0d5dd;color:#98a2b3;text-align:center;font-size:13px}
+    .quick-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0;max-width:100%}
+    .quick-actions button{min-height:68px;border-radius:18px;background:#fff;border:1px solid #eaecf0;text-align:left;padding:14px;color:#111827}
+    .drawer-dim{position:fixed;inset:0;background:rgba(17,24,39,.42);display:none;z-index:20}
+    .drawer-dim.active{display:block}
+    .drawer{position:fixed;top:0;right:0;width:min(320px,86vw);height:100vh;background:#fff;z-index:21;transform:translateX(100%);transition:.2s ease;padding:calc(env(safe-area-inset-top) + 20px) 18px 24px;display:flex;flex-direction:column;gap:14px}
+    .drawer.active{transform:translateX(0)}
+    .drawer-head{display:flex;justify-content:space-between;align-items:center}
+    .drawer-close{width:38px;height:38px;border-radius:12px;background:#eef1f5}
+    .drawer-menu{display:grid;gap:2px}
+    .drawer-menu button{width:100%;min-height:44px;background:#fff;color:#111827;text-align:left;padding:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .completed-action{display:flex;align-items:center;gap:6px}
+    .count-badge{display:none;min-width:20px;height:20px;border-radius:999px;background:#d92d20;color:#fff;font-size:12px;font-weight:700;place-items:center;padding:0 6px}
+    .count-badge.active{display:grid}
+    .page{display:none}
+    .page.active{display:grid}
+    .file-name{font-size:12px;color:#667085}
+    .file-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .file-action{min-height:46px;border-radius:12px;background:#eef1f5;color:#111827;display:grid;place-items:center}
+    .photo-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .photo-thumb{display:grid;gap:4px;min-width:0}
+    .photo-thumb img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#eef1f5}
+    .photo-thumb span{font-size:11px;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .choice{min-height:42px;border-radius:12px;background:#fff;border:1px solid #d0d5dd;color:#344054}
+    .choice.active{background:#111827;border-color:#111827;color:#fff}
+    .check-row{display:flex;align-items:center;gap:9px;font-size:13px;color:#344054}
+    .check-row input{width:18px;min-height:18px;height:18px;margin:0}
+    .skin-control-list{display:grid;gap:7px}
+    .skin-control-row{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:8px}
+    .skin-control-row input[type="text"]{min-height:38px;padding:8px 10px}
+    .skin-menu-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;gap:7px;align-items:center}
+    .skin-menu-row input[type="text"]{min-height:38px;padding:8px 10px}
+    .skin-menu-row .check-row{white-space:nowrap;font-size:12px}
+    .skin-form-head{position:relative;display:block}
+    .skin-form-head .back-btn{position:absolute;z-index:2;top:10px;left:10px;width:30px;height:30px;border:0;border-radius:0;background:transparent;padding:0;font-size:28px;line-height:1;color:#111827}
+    .skin-form-preview{width:100%;height:auto;object-fit:contain;border-radius:8px;display:block}
+    .skin-form-head h2{margin:3px 0 0;padding-left:38px}
+    .modal-dim{position:fixed;inset:0;background:rgba(17,24,39,.52);display:none;z-index:30;padding:24px 16px;align-items:center;justify-content:center}
+    .modal-dim.active{display:flex}
+    .modal{width:min(440px,100%);max-height:84vh;overflow:auto;background:#fff;border-radius:16px;padding:16px;display:grid;gap:12px}
+    .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .modal-close{width:38px;height:38px;border-radius:12px;background:#eef1f5}
+    .modal-body{display:grid;gap:12px}
+    @media (max-width:380px){
+      .notice-row{gap:5px}
+      .notice-title{font-size:13px}
+      .notice-date{font-size:11px}
+      .notice-required{width:24px;height:24px;font-size:9px}
+    }
+    @media (max-width:340px){
+      .notice-title{font-size:12px}
+      .notice-date{font-size:10px}
+      .notice-required{width:22px;height:22px;font-size:8px}
+    }
+  
+    :root{color-scheme:light}
+    body{padding-top:30px;background:#eef1f5}
+    .demo-bar{position:fixed;top:0;left:0;right:0;z-index:50;height:30px;display:grid;place-items:center;background:#111827;color:#fff;font-size:12px;font-weight:700;letter-spacing:.2em;padding-top:env(safe-area-inset-top,0px)}
+    .demo-chip{justify-self:start;padding:3px 10px;border-radius:999px;background:#eef1f5;color:#111827;font-size:12px;font-weight:700;letter-spacing:.12em}
+    #campaignScoreText{white-space:pre-line}
+    .status.warn{color:#b54708}
+</style>
+</head>
+<body>
+<div class="demo-bar" role="note">DEMO</div>
+
+<main class="app">
+
+  <!-- 로그인 화면 -->
+  <section id="authScreen" class="screen auth active">
+    <div class="brand">
+      <div class="mark">B</div>
+      <h1>영업담당 콘텐츠 요청 앱</h1>
+      <span class="demo-chip">DEMO</span>
+    </div>
+    <div class="panel">
+      <div class="form">
+        <div class="field"><label for="name">이름</label><input id="name" value="데모" autocomplete="off"></div>
+        <div class="field"><label for="agency">소속 대리점</label><select id="agency"><option value="본사" selected>본사</option></select></div>
+        <div class="field"><label for="password">비밀번호</label><input id="password" type="password" value="qwer1234" autocomplete="off"></div>
+        <div id="status" class="status"></div>
+        <button id="submitBtn" class="primary" type="button" onclick="handleSubmit()">로그인</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 홈 화면 -->
+  <section id="homeScreen" class="screen home">
+
+    <div id="mainPage" class="page active">
+      <div class="app-top">
+        <div class="user-title"><h2 id="homeTitle"></h2><p id="homeSubtitle"></p></div>
+        <button class="menu-btn" type="button" onclick="openDrawer()"><span class="menu-icon"><span></span><span></span><span></span></span></button>
+      </div>
+      <button class="banner" type="button" onclick="openPage('campaignPage')">
+        <div class="banner-title">영업담당 SNS 활동 시책 참여신청<br>기간 : 6월 8일~7월 31일</div>
+        <div class="banner-desc">최초 1회 참여 신청을 해주셔야 참여가 완료됩니다.</div>
+      </button>
+      <div class="notice-section"><h3>공지사항</h3><div id="noticeList" class="list"></div><div id="noticePagination" class="notice-pagination"></div></div>
+      <div class="quick-actions">
+        <button type="button" onclick="openPage('requestPage')">출고후기 원고<br>작성 요청</button>
+        <button type="button" onclick="openPage('renaultDraftPage')">르노 차량<br>원고 작성</button>
+      </div>
+      <div class="card"><div class="section-head"><h3>접수된 리스트</h3><div class="completed-action"><button class="small-btn" type="button" onclick="openPage('postsPage')">완료보기</button><span id="completedBadge" class="count-badge"></span></div></div><div id="completedPostList" class="list"></div></div>
+    </div>
+
+    <div id="profilePage" class="page">
+      <div class="back-row"><button class="back-btn" type="button" onclick="openPage('mainPage')">‹</button><h2>내 정보</h2></div>
+      <div class="card form">
+        <div id="profileGuide" class="status warn" style="display:none">내 정보가 비어 있습니다. 기본정보를 입력하고 사용해주세요.</div>
+        <div class="field"><label>이름</label><input id="profileName" disabled></div>
+        <div class="field"><label>소속 대리점</label><input id="profileAgency" disabled></div>
+        <div class="field"><label>업로드 블로그</label><select id="profileUploadBlog" onchange="toggleProfileFields()"><option value="">선택</option><option value="본인 블로그">본인 블로그</option><option value="지점 블로그">지점 블로그</option></select></div>
+        <div id="blogUrlField" class="field"><label>블로그 URL</label><input id="profileBlogUrl" placeholder="본인 블로그 URL"></div>
+        <div id="testDriveUrlField" class="field"><label>시승신청 URL</label><input id="profileTestDriveUrl" placeholder="본인 시승신청 URL"></div>
+        <div id="businessCardField" class="field"><label>본인 명함 이미지</label><input id="profileBusinessCardFile" type="file" accept="image/*"><div id="businessCardName" class="file-name"></div></div>
+        <label class="check-row"><input id="profileBranchManager" type="checkbox" onchange="toggleProfileFields()">지점장입니다</label>
+        <div id="profileStatus" class="status"></div>
+        <button class="primary" type="button" onclick="saveMyInfo()">저장하고 시작</button>
+      </div>
+    </div>
+
+    <div id="requestPage" class="page">
+      <div class="back-row"><button class="back-btn" type="button" onclick="openPage('mainPage')">‹</button><h2>출고후기 원고 작성 요청</h2></div>
+      <div class="card form">
+        <div class="field"><label>업로드 블로그</label><select id="requestUploadBlog" onchange="updateRequestPhotoGuide()"><option value="">선택</option><option value="본인 블로그">본인 블로그</option><option value="지점 블로그">지점 블로그</option></select></div>
+        <div class="field"><label>출고 날짜</label><input id="deliveryDate" type="date"></div>
+        <div class="field"><label>모델</label><select id="vehicleModel" onchange="updateVehicleChildren()"><option value="">모델 선택</option></select></div>
+        <div class="field"><label>트림</label><select id="vehicleTrim"><option value="">트림 선택</option></select></div>
+        <div class="field"><label>색상</label><select id="vehicleColor"><option value="">색상 선택</option></select></div>
+        <div class="field"><label>휠</label><select id="vehicleWheel"><option value="">휠 선택</option></select></div>
+        <div class="field"><label>방문 경로</label><div id="visitRouteChoices" class="choice-grid"></div></div>
+        <div class="field"><label>만족포인트</label><div id="satisfactionChoices" class="choice-grid"></div></div>
+        <div class="field"><label>고객과의 히스토리</label><textarea id="customerHistory" placeholder="상담 과정, 선택 이유, 고객 상황 등을 입력하세요."></textarea></div>
+        <div class="field"><label>차량 인도 분위기</label><textarea id="deliveryMood" placeholder="출고 당일 분위기, 반응, 전달 포인트를 입력하세요."></textarea></div>
+        <div class="field">
+          <label>검수 사진</label>
+          <div class="file-actions">
+            <button class="file-action" type="button" onclick="$('inspectionFiles').click()">갤러리에서 선택</button>
+            <button class="file-action" type="button" onclick="$('inspectionCameraFiles').click()">카메라 촬영</button>
+          </div>
+          <input id="inspectionFiles" type="file" accept="image/*" multiple hidden>
+          <input id="inspectionCameraFiles" type="file" accept="image/*" capture="environment" multiple hidden>
+          <div id="inspectionGuide" class="hint"></div>
+          <div id="inspectionFileName" class="file-name"></div>
+          <div id="inspectionPreview" class="photo-preview"></div>
+        </div>
+        <div id="requestStatus" class="status"></div>
+        <button id="requestSubmitBtn" class="primary" type="button" onclick="requestBlogDraft()">요청하기</button>
+      </div>
+    </div>
+
+    <div id="renaultDraftPage" class="page">
+      <div class="back-row"><button class="back-btn" type="button" onclick="openPage('mainPage')">‹</button><h2>르노 차량 원고 작성</h2></div>
+      <div class="card form">
+        <div class="field"><label>업로드</label><select id="renaultUploadBlog" onchange="toggleRenaultPhotoField()"><option value="">선택</option><option value="본인 블로그">본인 블로그</option><option value="지점 블로그">지점 블로그</option></select></div>
+        <div class="field"><label>키워드</label><input id="renaultKeyword" placeholder="예: 그랑 콜레오스 하이브리드 장점"></div>
+        <div class="field"><label>요청 사항</label><textarea id="renaultRequestDetails" placeholder="원고에 꼭 들어가야 할 내용이나 방향을 입력하세요."></textarea></div>
+        <div id="renaultPhotoField" class="field" style="display:none"><label>대리점내 사진</label><div class="file-actions"><button class="file-action" type="button" onclick="$(&quot;renaultInspectionFiles&quot;).click()">갤러리에서 선택</button><button class="file-action" type="button" onclick="$(&quot;renaultInspectionCameraFiles&quot;).click()">카메라 촬영</button></div><input id="renaultInspectionFiles" type="file" accept="image/*" multiple hidden onchange="addRenaultPhotoFiles(this)"><input id="renaultInspectionCameraFiles" type="file" accept="image/*" capture="environment" multiple hidden onchange="addRenaultPhotoFiles(this)"><div id="renaultPhotoCount" class="file-name"></div><div id="renaultPhotoPreview" class="photo-preview"></div></div>
+        <div id="renaultDraftStatus" class="status"></div>
+        <button class="primary" type="button" onclick="submitRenaultDraft()">요청하기</button>
+      </div>
+    </div>
+
+    <div id="campaignPage" class="page">
+      <div class="back-row"><button class="back-btn" type="button" onclick="openPage('mainPage')">‹</button><h2>시책 참여 신청</h2></div>
+      <div id="campaignDone" class="card" style="display:none">
+        <div class="status ok">시책 참여 신청이 완료되었습니다.</div>
+      </div>
+      <div id="campaignForm" class="card form">
+        <div class="field"><label>참여 블로그</label><select id="campaignUploadBlog"><option value="">선택</option><option value="본인 블로그">본인 블로그</option><option value="지점 블로그">지점 블로그</option></select></div>
+        <div class="field"><label>메모</label><textarea id="campaignMemo" placeholder="필요한 메모가 있으면 입력하세요."></textarea></div>
+        <div id="campaignStatus" class="status"></div>
+        <button class="primary" type="button" onclick="submitCampaign()">참여 신청</button>
+      </div>
+    </div>
+
+    <div id="campaignScorePage" class="page">
+      <div class="back-row"><button class="back-btn" type="button" onclick="openPage('mainPage')">‹</button><h2>시책 점수 확인</h2></div>
+      <div class="card"><div id="campaignScoreText" class="notice-content">불러오는 중입니다.</div><button id="campaignApplyButton" class="primary" type="button" style="display:none" onclick="openCampaignApplication()">신청하기</button></div>
+    </div>
+
+    <div id="postsPage" class="page">
+      <div class="back-row"><button class="back-btn" type="button" onclick="openPage('mainPage')">‹</button><h2>나의 원고 리스트</h2></div>
+      <div id="myPostList" class="list"></div>
+    </div>
+
+    <div id="uploadContentsPage" class="page">
+      <div class="back-row"><button class="back-btn" type="button" onclick="openPage('mainPage')">‹</button><h2>업로드 콘텐츠</h2></div>
+      <div id="uploadContentsList" class="list"></div>
+    </div>
+
+    <div id="placeholderPage" class="page">
+      <div class="back-row"><button class="back-btn" type="button" onclick="openPage('mainPage')">‹</button><h2 id="placeholderTitle"></h2></div>
+      <div class="empty">준비 중입니다.</div>
+    </div>
+
+  </section>
+</main>
+
+<div id="drawerDim" class="drawer-dim" onclick="closeDrawer()"></div>
+<aside id="drawer" class="drawer">
+  <div class="drawer-head"><h2>메뉴</h2><button class="drawer-close" type="button" onclick="closeDrawer()">×</button></div>
+  <div class="drawer-menu">
+    <button type="button" onclick="openPageFromDrawer('profilePage')">내 정보</button>
+    <button type="button" onclick="openPageFromDrawer('postsPage')">나의 원고 리스트</button>
+    <button type="button" onclick="openPageFromDrawer('uploadContentsPage')">업로드 콘텐츠</button>
+    <button type="button" onclick="openPageFromDrawer('campaignScorePage')">시책 점수 확인</button>
+    <button type="button" onclick="logout()">로그아웃</button>
+  </div>
+</aside>
+
+<div id="noticeModalDim" class="modal-dim" onclick="closeNoticeModal()">
+  <section class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div><h2 id="noticeModalTitle"></h2><p id="noticeModalDate"></p></div>
+      <button class="modal-close" type="button" onclick="closeNoticeModal()">×</button>
+    </div>
+    <div id="noticeModalBody" class="modal-body"></div>
+  </section>
+</div>
+
+<script>
+  // ★ 설정값
+  const SUPABASE_URL = '';
+  const SUPABASE_ANON_KEY = '';
+  const GAS_FUNCTION_NAME = 'swift-function';
+  const STORAGE_BUCKET = 'inspection-photos';
+  const SESSION_KEY = 'salesLoginSession_v3';
+  const NOTICE_CACHE_KEY = 'salesNoticeCache_v1';
+  const COMPLETED_POSTS_CACHE_KEY = 'salesCompletedPostsCache_v1';
+  const PENDING_POSTS_CACHE_KEY = 'salesPendingPosts_v1';
+  const MY_POSTS_CACHE_KEY = 'salesMyPostsCache_v1';
+  const CAMPAIGN_DONE_KEY = 'salesCampaignDone_v1';
+  const UPLOAD_CONTENTS_CACHE_KEY = 'salesUploadContentsCache_v1';
+  const SKIN_REQUESTS_CACHE_KEY = 'salesSkinRequestsCache_v1';
+  const PHOTO_RETRY_MESSAGE = '사진 저장에 실패했습니다. 사진은 10장 이하로 다시 선택해서 요청해주세요.';
+  const PHOTO_MAX_COUNT = 10;
+
+  const FALLBACK_OPTIONS = {
+    vehicles: {
+      '필랑트 하이브리드 E-Tech': { trims: ['테크노','아이코닉','에스프리 알핀','esprit Alpine 1955'], colors: ['새틴 유니버스 화이트','새틴 포레스트 블랙','클라우드 펄','어반 그레이','메탈릭 블랙'], wheels: ['20" 다크 틴티드 투톤 시케인 알로이 휠','20" 투톤 베가 알로이 휠','19" 투톤 알파 알로이 휠'] },
+      '그랑 콜레오스 하이브리드 E-tech': { trims: ['테크노','아이코닉','에스프리 알핀','에스카파드'], colors: ['새틴 유니버스 화이트','새틴 어반 그레이','클라우드 펄','어반 그레이','메탈릭 블랙','미네랄 코퍼'], wheels: ['20" 다크 틴티드 하이랜드 알로이 휠','20" 다크 틴티드 투톤 피크 알로이 휠','20" 투톤 하이랜드 알로이 휠','19" 다크 그레이 원톤 레이크 알로이 휠'] },
+      '그랑 콜레오스 가솔린 2.0 터보': { trims: ['테크노','아이코닉','에스프리 알핀','아이코닉 4WD','에스카파드','에스카파드 4WD'], colors: ['새틴 유니버스 화이트','새틴 어반 그레이','클라우드 펄','어반 그레이','메탈릭 블랙','미네랄 코퍼'], wheels: ['20" 다크 틴티드 하이랜드 알로이 휠','20" 다크 틴티드 투톤 피크 알로이 휠','20" 투톤 하이랜드 알로이 휠','19" 다크 그레이 원톤 레이크 알로이 휠'] },
+      '아르카나 1.6 GTe': { trims: ['아이코닉'], colors: ['클라우드 펄','어반 그레이','메탈릭 블랙'], wheels: ['17" 다크 그레이 휠'] },
+      '아르카나 하이브리드 E-tech': { trims: ['아이코닉'], colors: ['클라우드 펄','어반 그레이','메탈릭 블랙'], wheels: ['17" 다크 그레이 휠'] },
+    },
+    visitRoutes: ['인스타그램','블로그','유튜브','지나가다가','소개로','기타광고'],
+    satisfactionPoints: ['디자인','연비','승차감','정숙성','실내 공간','옵션 구성','가격','프로모션','기존 르노 만족 경험'],
+  };
+
+  const state = { mode: 'login', loading: false, requestSubmitting: false, user: null, appHome: null, options: FALLBACK_OPTIONS, previewUrls: [], inspectionPhotoFiles: [], renaultPreviewUrls: [], renaultPhotoFiles: [], visibleNotices: [], noticePage: 1, skinReferenceFiles: [], homeRefreshTimer: null };
+  const $ = id => document.getElementById(id);
+
+  // ─────────────────────────────
+  // 초기화
+  // ─────────────────────────────
+  (function init() {
+    preventMobileZoom();
+    $('profileBusinessCardFile').addEventListener('change', () => {
+      $('businessCardName').textContent = $('profileBusinessCardFile').files[0]?.name || '';
+    });
+    $('inspectionFiles').addEventListener('change', event => addInspectionPhotoFiles(event.target));
+    $('inspectionCameraFiles').addEventListener('change', event => addInspectionPhotoFiles(event.target));
+    setupRequestOptions(FALLBACK_OPTIONS);
+    const saved = readSession();
+    if (saved && saved.name) { state.user = saved; showHome(); }
+    loadAgencies();
+  })();
+
+  function preventMobileZoom() {
+    document.addEventListener('gesturestart', event => event.preventDefault());
+    document.addEventListener('gesturechange', event => event.preventDefault());
+    document.addEventListener('gestureend', event => event.preventDefault());
+    document.addEventListener('touchmove', event => {
+      if (event.touches && event.touches.length > 1) event.preventDefault();
+    }, { passive: false });
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', event => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) event.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+  }
+
+  async function loadAgencies() {
+    try {
+      const agencies = await rpc('list_agencies', {});
+      $('agency').innerHTML = '<option value="">대리점 선택</option>' +
+        (agencies || []).map(item => `<option value="${esc(item.agency)}">${esc(item.agency)}</option>`).join('');
+    } catch (e) {
+      showStatus(e.message || String(e), 'error');
+    }
+  }
+
+  // ─────────────────────────────
+  // 인증
+  // ─────────────────────────────
+  function setMode(mode) {
+    state.mode = mode;
+    $('loginTab').classList.toggle('active', mode === 'login');
+    $('registerTab').classList.toggle('active', mode === 'register');
+    $('submitBtn').textContent = mode === 'login' ? '로그인' : '비밀번호 생성';
+    $('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+    $('passwordHint').textContent = mode === 'login' ? '가입 때 만든 비밀번호를 입력하세요.' : '영문과 숫자를 포함해 4~8자로 생성하세요.';
+    showStatus('');
+  }
+
+  async function checkMember() {
+    const v = getFormValues();
+    if (!v.name || !v.agency) return showStatus('이름과 소속 대리점을 입력해주세요.', 'error');
+    await withLoading(async () => {
+      showStatus('확인 중입니다.');
+      const data = await rpc('check_sales_member', { p_name: v.name, p_agency: v.agency });
+      if (!data.exists) return showStatus(data.message || '등록 가능한 영업담당이 아닙니다.', 'error');
+      showStatus(data.registered ? '이미 가입되어 있습니다. 로그인해주세요.' : '가입 가능합니다. 비밀번호를 생성해주세요.', 'ok');
+    });
+  }
+
+  async function handleSubmit() {
+    const v = getFormValues();
+    if (!v.name || !v.agency || !v.password) return showStatus('모든 항목을 입력해주세요.', 'error');
+    await withLoading(async () => {
+      showStatus(state.mode === 'login' ? '로그인 중입니다.' : '가입 처리 중입니다.');
+      const data = await rpc(state.mode === 'login' ? 'login_sales_member' : 'register_sales_member', {
+        p_name: v.name, p_agency: v.agency, p_password: v.password,
+      });
+      if (state.mode === 'login' && !data.loggedIn) throw new Error('로그인 응답이 올바르지 않습니다.');
+      if (state.mode === 'register' && !data.registered) throw new Error('가입 응답이 올바르지 않습니다.');
+
+      state.user = {
+        name: data.name || v.name,
+        agency: data.agency || v.agency,
+        notionPageId: data.notionPageId || '',
+        password: v.password,
+        message: state.mode === 'register' ? '가입에 성공했습니다.' : '로그인되었습니다.',
+        loggedAt: new Date().toISOString(),
+      };
+      saveSession(state.user);
+      showHome();
+
+      // 가입 시 GAS 후처리 (노션 + 시트)
+      if (state.mode === 'register' || !data.notionPageId) {
+        gasAction('completeSignup', { name: state.user.name, agency: state.user.agency, password: v.password, notionPageId: data.notionPageId || '' })
+          .then(d => { if (d && d.notionPageId) { state.user.notionPageId = d.notionPageId; saveSession(state.user); } })
+          .catch(err => console.warn('completeSignup failed', err));
+      }
+    });
+  }
+
+  function getFormValues() {
+    return { name: $('name').value.trim(), agency: $('agency').value.trim(), password: $('password').value.trim() };
+  }
+
+  // ─────────────────────────────
+  // Supabase RPC
+  // ─────────────────────────────
+  async function rpc(name, body) {
+    const res = await fetchWithRetry(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}),
+    });
+    const text = await res.text();
+    let data;
+    try { data = text ? JSON.parse(text) : null; } catch { throw new Error(`Supabase 응답 오류\n${text.slice(0, 160)}`); }
+    if (!res.ok) throw new Error((data && (data.message || data.error_description || data.error)) || `Supabase 오류 (${res.status})`);
+    return data;
+  }
+
+  // ─────────────────────────────
+  // GAS 호출 (swift-function 경유)
+  // ─────────────────────────────
+  async function gasAction(action, body) {
+    const res = await fetchWithRetry(`${SUPABASE_URL}/functions/v1/${GAS_FUNCTION_NAME}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, ...(body || {}) }),
+    });
+    const text = await res.text();
+    let data;
+    try { data = text ? JSON.parse(text) : null; } catch { throw new Error(`GAS 응답 오류\n${text.slice(0, 160)}`); }
+    if (!res.ok || !data || data.ok !== true) throw new Error((data && (data.message || data.error)) || `GAS 오류 (${res.status})`);
+    return data.data;
+  }
+
+  function withTimeout(promise, ms, message) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error(message || '요청 시간이 초과되었습니다.')), ms)),
+    ]);
+  }
+
+  async function fetchWithRetry(url, options, retries = 2) {
+    let lastError;
+    for (let i = 0; i <= retries; i++) {
+      try {
+        return await Promise.race([
+          fetch(url, options),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('요청 시간이 초과되었습니다.')), 30000)),
+        ]);
+      } catch (e) {
+        lastError = e;
+        if (i < retries) await new Promise(r => setTimeout(r, 1200 * (i + 1)));
+      }
+    }
+    throw lastError;
+  }
+
+  // ─────────────────────────────
+  // 홈 화면
+  // ─────────────────────────────
+  function showHome() {
+    $('authScreen').classList.remove('active');
+    $('homeScreen').classList.add('active');
+    $('homeTitle').textContent = state.user.name + '님';
+    $('homeSubtitle').textContent = state.user.agency || '';
+    openPage('mainPage');
+    // 캐시 먼저 렌더링
+    renderCachedNotices();
+    renderCachedCompletedPosts();
+    renderCachedSkinRequests();
+    // 새 데이터 로드
+    loadNotices();
+    loadAppHome();
+    startHomeStatusRefresh();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function startHomeStatusRefresh() {
+    if (state.homeRefreshTimer) clearInterval(state.homeRefreshTimer);
+    state.homeRefreshTimer = setInterval(() => {
+      if (state.user && document.visibilityState === 'visible' && $('homeScreen').classList.contains('active')) loadAppHome();
+    }, 10000);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (state.user && document.visibilityState === 'visible' && $('homeScreen').classList.contains('active')) loadAppHome();
+  });
+
+  function markTrafficVisit(screen) {
+    if (!state.user || !state.user.name || !state.user.agency) return;
+    const screenName = screen || 'mainPage';
+    const key = `trafficVisit:${state.user.name}:${state.user.agency}:${screenName}`;
+    try {
+      if (sessionStorage.getItem(key) === '1') return;
+      sessionStorage.setItem(key, '1');
+    } catch {}
+    gasAction('markTrafficVisit', {
+      name: state.user.name,
+      agency: state.user.agency,
+      screen: screenName,
+      userAgent: navigator.userAgent || '',
+    }).catch(err => console.warn('markTrafficVisit failed', err));
+  }
+
+  async function loadNotices() {
+    try {
+      const notices = await gasAction('getNotices');
+      const list = Array.isArray(notices) ? notices : [];
+      renderNotices(list);
+      saveNoticeCache(list);
+      if (!state.appHome) state.appHome = {};
+      state.appHome.notices = list;
+    } catch (e) {
+      if (!readNoticeCache().length) {
+        renderNotices([{ title: '공지사항을 불러오지 못했습니다', date: '', content: e.message || String(e) }]);
+      }
+    }
+  }
+
+  async function loadAppHome() {
+    try {
+      const data = await gasAction('getAppHome', { name: state.user.name, agency: state.user.agency });
+      state.appHome = { ...(state.appHome || {}), ...(data || {}) };
+      state.options = state.appHome.options || FALLBACK_OPTIONS;
+      setupRequestOptions(state.options);
+      renderProfile(state.appHome.profile || {});
+      const serverCompletedPosts = state.appHome.completedPosts || [];
+      const localPendingPosts = readPendingPostsCache();
+      const mergedCompletedPosts = mergeLocalPendingPosts(localPendingPosts, serverCompletedPosts);
+      savePendingPostsCache(localPendingPosts.filter(p => p && !hasSimilarPost_(serverCompletedPosts, p)));
+      state.appHome.completedPosts = mergedCompletedPosts;
+      renderCompletedPosts(mergedCompletedPosts);
+      saveCompletedPostsCache(mergedCompletedPosts);
+      renderSkinRequests(state.appHome.skinRequests || []);
+      saveSkinRequestsCache(state.appHome.skinRequests || []);
+      if (state.appHome.profile && state.appHome.profile.needsProfile) {
+        $('profileGuide').style.display = 'block';
+        openPage('profilePage');
+      }
+    } catch (e) {
+      renderNotices([{ title: '홈 데이터를 불러오지 못했습니다', date: '', content: e.message || String(e) }]);
+    }
+  }
+
+  // ─────────────────────────────
+  // 프로필
+  // ─────────────────────────────
+  function renderProfile(profile) {
+    $('profileName').value = profile.name || state.user.name || '';
+    $('profileAgency').value = profile.agency || state.user.agency || '';
+    $('profileUploadBlog').value = profile.uploadBlog || '';
+    $('profileBlogUrl').value = profile.blogUrl || '';
+    $('profileTestDriveUrl').value = profile.testDriveUrl || '';
+    $('businessCardName').textContent = profile.businessCardImage ? '기존 명함 이미지 등록됨' : '';
+    $('profileBranchManager').checked = !!profile.isBranchManager;
+    toggleProfileFields();
+    if (profile.uploadBlog && !isRequestFormDirty()) $('requestUploadBlog').value = profile.uploadBlog;
+    updateRequestPhotoGuide();
+  }
+
+  function toggleProfileFields() {
+    const isBranchManager = $('profileBranchManager').checked;
+    if (isBranchManager) $('profileUploadBlog').value = '지점 블로그';
+    $('profileUploadBlog').disabled = isBranchManager;
+    const type = $('profileUploadBlog').value;
+    $('blogUrlField').style.display = type === '본인 블로그' ? 'grid' : 'none';
+    $('testDriveUrlField').style.display = type === '지점 블로그' && !isBranchManager ? 'grid' : 'none';
+    $('businessCardField').style.display = type === '지점 블로그' && !isBranchManager ? 'grid' : 'none';
+  }
+
+  async function saveMyInfo() {
+    setPageStatus('profileStatus', '저장 중입니다.');
+    try {
+      const file = $('profileBusinessCardFile').files[0];
+      const fileData = file ? await readFileAsDataUrl(file) : '';
+      const result = await gasAction('saveMyInfo', {
+        name: state.user.name, agency: state.user.agency,
+        uploadBlog: $('profileUploadBlog').value.trim(),
+        blogUrl: $('profileBlogUrl').value.trim(),
+        testDriveUrl: $('profileTestDriveUrl').value.trim(),
+        isBranchManager: $('profileBranchManager').checked,
+        businessCardData: fileData, businessCardName: file ? file.name : '',
+      });
+      setPageStatus('profileStatus', result.message || '저장되었습니다.', 'ok');
+      $('profileGuide').style.display = 'none';
+      await loadAppHome();
+      openPage('mainPage');
+    } catch (e) {
+      setPageStatus('profileStatus', e.message || String(e), 'error');
+    }
+  }
+
+  // ─────────────────────────────
+  // 블로그 원고 요청 (사진 포함)
+  // ─────────────────────────────
+  async function requestBlogDraft() {
+    if (state.requestSubmitting) return;
+    state.requestSubmitting = true;
+    $('requestSubmitBtn').disabled = true;
+    $('requestSubmitBtn').textContent = '제출 중...';
+    const uploadBlog = $('requestUploadBlog').value.trim();
+    const needsPhotos = uploadBlog === '지점 블로그';
+    let localId = '';
+    setPageStatus('requestStatus', needsPhotos ? '사진을 확인하는 중입니다.' : '정보를 제출하는 중입니다.');
+
+    try {
+      const files = getInspectionFiles();
+      if (files.length > PHOTO_MAX_COUNT) throw new Error(PHOTO_RETRY_MESSAGE);
+      if (!$('customerHistory').value.trim()) throw new Error('고객과의 히스토리를 입력해주세요.');
+      if (!$('deliveryMood').value.trim()) throw new Error('차량 인도 분위기를 입력해주세요.');
+      localId = `pending-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const request = {
+        name: state.user.name, agency: state.user.agency,
+        requestId: localId,
+        uploadBlog,
+        deliveryDate: $('deliveryDate').value,
+        vehicleModel: $('vehicleModel').value,
+        trim: $('vehicleTrim').value,
+        color: $('vehicleColor').value,
+        wheel: $('vehicleWheel').value,
+        visitRoutes: getActiveChoices('visitRouteChoices'),
+        satisfactionPoints: getActiveChoices('satisfactionChoices'),
+        customerHistory: $('customerHistory').value.trim(),
+        deliveryMood: $('deliveryMood').value.trim(),
+      };
+      addRequestToHomeList({
+        localId,
+        requestType: '출고후기',
+        requestPayload: request,
+        title: [request.vehicleModel, request.trim, request.color].filter(Boolean).join(' ') || '블로그 원고 요청',
+        date: request.deliveryDate,
+        status: '접수',
+        url: '',
+        localPending: true,
+      });
+      clearRequestForm();
+      alert('완료됐습니다.');
+      openPage('mainPage');
+
+      const rawResult = await gasAction('saveRawPostRequest', {
+        ...request,
+        requestType: '출고후기',
+        title: request.vehicleModel,
+        photoCount: files.length,
+        inspectionFileNames: files.map(file => file.name || ''),
+      });
+      updatePendingHomePost(localId, { rawFileUrl: rawResult && rawResult.fileUrl });
+      gasAction('debugPostRequest', {
+        requestId: localId,
+        requestType: '출고후기',
+        stage: '프론트 접수',
+        status: 'OK',
+        name: request.name,
+        agency: request.agency,
+        uploadBlog: request.uploadBlog,
+        title: request.vehicleModel,
+        photoCount: files.length,
+      }).catch(err => console.warn('debugPostRequest failed', err));
+      const uploadedUrls = files.length ? await uploadPhotosToStorage(files) : [];
+      updatePendingHomePost(localId, { uploadedInspectionFiles: uploadedUrls });
+      const result = await gasAction('requestBlogDraft', { ...request, rawSaved: true, rawFileUrl: rawResult && rawResult.fileUrl, inspectionFiles: uploadedUrls });
+      const serverPatch = { pageId: result.pageId || '' };
+      if (result.title) serverPatch.title = result.title;
+      if (result.date) serverPatch.date = result.date;
+      serverPatch.status = '요청';
+      updatePendingHomePost(localId, serverPatch);
+      loadAppHome();
+    } catch (e) {
+      if (localId) {
+        gasAction('debugPostRequest', {
+          requestId: localId,
+          requestType: '출고후기',
+          stage: '프론트/GAS 실패',
+          status: 'ERROR',
+          name: state.user && state.user.name,
+          agency: state.user && state.user.agency,
+          uploadBlog,
+          message: e.message || String(e),
+        }).catch(err => console.warn('debugPostRequest failed', err));
+      }
+      const message = e.message || String(e);
+      if (message.includes('사진') || message.includes('이미지')) alert(message);
+      if ($('mainPage').classList.contains('active')) {
+        updatePendingHomePost(localId, { status: message.includes('사진') || message.includes('이미지') ? '사진 저장 실패' : '접수', lastError: message });
+      } else {
+        setPageStatus('requestStatus', message, 'error');
+      }
+    } finally {
+      state.requestSubmitting = false;
+      $('requestSubmitBtn').disabled = false;
+      $('requestSubmitBtn').textContent = '요청하기';
+    }
+  }
+
+  async function uploadPhotosToStorage(files) {
+    try {
+      const urls = [];
+      for (let i = 0; i < files.length; i++) {
+        setPageStatus('requestStatus', `사진 업로드 중 (${i + 1}/${files.length})`);
+        const blob = await compressImage(files[i]);
+        const path = `requests/${Date.now()}-${i + 1}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const url = await uploadToStorage(path, blob);
+        urls.push(url);
+      }
+      return urls;
+    } catch (error) {
+      console.warn('uploadPhotosToStorage failed', error);
+      throw new Error(PHOTO_RETRY_MESSAGE);
+    }
+  }
+
+  async function uploadToStorage(path, blob) {
+    const endpoint = `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${path}`;
+    const res = await fetchWithRetry(endpoint, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        'Content-Type': blob.type || 'image/jpeg',
+        'x-upsert': 'false',
+      },
+      body: blob,
+    }, 1);
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`사진 업로드 실패 (${res.status}): ${text.slice(0, 100)}`);
+    }
+    return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${path}`;
+  }
+
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const maxSide = 1600;
+        const ratio = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.round(img.width * ratio);
+        const h = Math.round(img.height * ratio);
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('압축 실패')), 'image/jpeg', 0.78);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지 로드 실패')); };
+      img.src = url;
+    });
+  }
+
+  // ─────────────────────────────
+  // 시책 참여
+  // ─────────────────────────────
+  async function submitCampaign() {
+    setPageStatus('campaignStatus', '신청 중입니다.');
+    try {
+      const result = await gasAction('submitCampaign', {
+        name: state.user.name, agency: state.user.agency,
+        uploadBlog: $('campaignUploadBlog').value.trim(),
+        memo: $('campaignMemo').value.trim(),
+      });
+      setPageStatus('campaignStatus', result.message || '시책 참여 신청이 접수되었습니다.', 'ok');
+      $('campaignMemo').value = '';
+      // 완료 상태 저장
+      localStorage.setItem(CAMPAIGN_DONE_KEY, '1');
+      showCampaignDone();
+      alert('완료됐습니다.');
+      openPage('mainPage');
+    } catch (e) {
+      setPageStatus('campaignStatus', e.message || String(e), 'error');
+    }
+  }
+
+  async function submitRenaultDraft() {
+    const uploadBlog = $('renaultUploadBlog').value.trim();
+    const keyword = $('renaultKeyword').value.trim();
+    const requestDetails = $('renaultRequestDetails').value.trim();
+    const selectedFiles = getRenaultInspectionFiles().slice();
+    let localId = '';
+    if (!uploadBlog) return setPageStatus('renaultDraftStatus', '업로드를 선택해주세요.', 'error');
+    if (!keyword) return setPageStatus('renaultDraftStatus', '키워드를 입력해주세요.', 'error');
+    if (!requestDetails) return setPageStatus('renaultDraftStatus', '요청 사항을 입력해주세요.', 'error');
+    if (selectedFiles.length > PHOTO_MAX_COUNT) {
+      alert(PHOTO_RETRY_MESSAGE);
+      return setPageStatus('renaultDraftStatus', PHOTO_RETRY_MESSAGE, 'error');
+    }
+
+    setPageStatus('renaultDraftStatus', '요청 중입니다.');
+    try {
+      localId = `pending-renault-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      addRequestToHomeList({
+        localId,
+        requestType: '르노차량',
+        requestPayload: {
+          requestId: localId,
+          name: state.user.name,
+          agency: state.user.agency,
+          uploadBlog,
+          keyword,
+          requestDetails,
+        },
+        type: '르노 차량 원고',
+        title: keyword || '르노 차량 원고',
+        date: new Date().toISOString().slice(0, 10),
+        status: '접수',
+        url: '',
+        localPending: true,
+      });
+      setPageStatus('renaultDraftStatus', '르노 차량 원고 작성 요청이 접수되었습니다.', 'ok');
+      $('renaultKeyword').value = '';
+      $('renaultRequestDetails').value = '';
+      $('renaultInspectionFiles').value = '';
+      $('renaultInspectionCameraFiles').value = '';
+      state.renaultPhotoFiles = [];
+      $('renaultPhotoCount').textContent = '';
+      clearRenaultPhotoPreview();
+      alert('완료됐습니다.');
+      openPage('mainPage');
+
+      const rawResult = await gasAction('saveRawPostRequest', {
+        requestId: localId,
+        requestType: '르노차량',
+        name: state.user.name,
+        agency: state.user.agency,
+        uploadBlog,
+        title: keyword,
+        keyword,
+        requestDetails,
+        photoCount: selectedFiles.length,
+        inspectionFileNames: selectedFiles.map(file => file.name || ''),
+      });
+      updatePendingHomePost(localId, { rawFileUrl: rawResult && rawResult.fileUrl });
+      const inspectionFiles = uploadBlog === '지점 블로그' ? await uploadRenaultPhotosToStorage(selectedFiles) : [];
+      updatePendingHomePost(localId, { uploadedInspectionFiles: inspectionFiles });
+      const result = await gasAction('requestRenaultDraft', {
+        requestId: localId,
+        rawSaved: true,
+        rawFileUrl: rawResult && rawResult.fileUrl,
+        name: state.user.name,
+        agency: state.user.agency,
+        uploadBlog,
+        keyword,
+        requestDetails,
+        inspectionFiles,
+      });
+      updatePendingHomePost(localId, { pageId: result.pageId || '', url: result.pageUrl || '', status: '요청' });
+      loadAppHome();
+    } catch (e) {
+      if (localId) {
+        gasAction('debugPostRequest', {
+          requestId: localId,
+          requestType: '르노차량',
+          stage: '프론트/GAS 실패',
+          status: 'ERROR',
+          name: state.user && state.user.name,
+          agency: state.user && state.user.agency,
+          uploadBlog,
+          title: keyword,
+          photoCount: selectedFiles.length,
+          message: e.message || String(e),
+        }).catch(err => console.warn('debugPostRequest failed', err));
+      }
+      const message = e.message || String(e);
+      if (message.includes('사진') || message.includes('이미지')) alert(message);
+      if (localId && $('mainPage').classList.contains('active')) {
+        updatePendingHomePost(localId, { status: message.includes('사진') || message.includes('이미지') ? '사진 저장 실패' : '접수', lastError: message });
+      } else {
+        setPageStatus('renaultDraftStatus', message, 'error');
+      }
+    }
+  }
+
+  function getRenaultInspectionFiles() {
+    return state.renaultPhotoFiles || [];
+  }
+
+  function addRenaultPhotoFiles(input) {
+    const files = Array.from(input.files || []);
+    if (files.length) state.renaultPhotoFiles = getRenaultInspectionFiles().concat(files);
+    input.value = '';
+    updateRenaultPhotoUI();
+  }
+
+  function toggleRenaultPhotoField() {
+    const isBranchBlog = $('renaultUploadBlog').value === '지점 블로그';
+    $('renaultPhotoField').style.display = isBranchBlog ? 'grid' : 'none';
+    if (!isBranchBlog) {
+      $('renaultInspectionFiles').value = '';
+      $('renaultInspectionCameraFiles').value = '';
+      state.renaultPhotoFiles = [];
+      $('renaultPhotoCount').textContent = '';
+      clearRenaultPhotoPreview();
+    }
+  }
+
+  function updateRenaultPhotoUI() {
+    const count = getRenaultInspectionFiles().length;
+    $('renaultPhotoCount').textContent = count ? `총 ${count}개 선택됨` : '';
+    renderRenaultPhotoPreview();
+  }
+
+  function clearRenaultPhotoPreview() {
+    state.renaultPreviewUrls.forEach(u => URL.revokeObjectURL(u));
+    state.renaultPreviewUrls = [];
+    $('renaultPhotoPreview').innerHTML = '';
+  }
+
+  function renderRenaultPhotoPreview() {
+    const files = getRenaultInspectionFiles();
+    clearRenaultPhotoPreview();
+    $('renaultPhotoPreview').innerHTML = files.map(file => {
+      const url = URL.createObjectURL(file);
+      state.renaultPreviewUrls.push(url);
+      return `<div class="photo-thumb"><img src="${url}" alt=""><span>${esc(file.name)}</span></div>`;
+    }).join('');
+  }
+
+  async function uploadRenaultPhotosToStorage(files) {
+    try {
+      const urls = [];
+      for (let i = 0; i < files.length; i++) {
+        setPageStatus('renaultDraftStatus', `사진 업로드 중 (${i + 1}/${files.length})`);
+        const file = files[i];
+        const path = `renault-requests/${Date.now()}-${i + 1}-${Math.random().toString(36).slice(2, 8)}${getImageExtension(file)}`;
+        urls.push(await uploadToStorage(path, file));
+      }
+      return urls;
+    } catch (error) {
+      console.warn('uploadRenaultPhotosToStorage failed', error);
+      throw new Error(PHOTO_RETRY_MESSAGE);
+    }
+  }
+
+  function getImageExtension(file) {
+    const name = String(file && file.name || '').toLowerCase();
+    const match = name.match(/\.(jpe?g|png|webp|gif|heic|heif)$/);
+    if (match) return `.${match[1]}`;
+    if (file && file.type === 'image/png') return '.png';
+    if (file && file.type === 'image/webp') return '.webp';
+    if (file && file.type === 'image/gif') return '.gif';
+    return '.jpg';
+  }
+
+  function showCampaignDone() {
+    const isDone = localStorage.getItem(CAMPAIGN_DONE_KEY) === '1';
+    $('campaignDone').style.display = isDone ? 'grid' : 'none';
+    $('campaignForm').style.display = isDone ? 'none' : 'grid';
+  }
+
+  function openCampaignApplication() {
+    // 점수 화면에서 미참여로 확인된 경우, 오래된 로컬 완료 표시가 신청 폼을 가리지 않게 한다.
+    localStorage.removeItem(CAMPAIGN_DONE_KEY);
+    openPage('campaignPage');
+  }
+
+  async function loadCampaignScore() {
+    $('campaignScoreText').textContent = '불러오는 중입니다.';
+    $('campaignApplyButton').style.display = 'none';
+    try {
+      const result = await withTimeout(
+        gasAction('getCampaignScore', { name: state.user.name, agency: state.user.agency }),
+        18000,
+        '시책 점수 응답이 지연되고 있습니다. 잠시 후 다시 확인해주세요.'
+      );
+      if (!result || !result.participates) {
+        $('campaignScoreText').textContent = '시책 참여신청을 해주세요';
+        $('campaignApplyButton').style.display = 'block';
+        return;
+      }
+      $('campaignScoreText').textContent = result.scoreText || '표시할 시책 점수가 없습니다.';
+    } catch (e) {
+      $('campaignScoreText').textContent = e.message || String(e);
+    }
+  }
+
+  // ─────────────────────────────
+  // 공지사항
+  // ─────────────────────────────
+  function renderNotices(notices) {
+    const box = $('noticeList');
+    const pager = $('noticePagination');
+    const all = [...(notices || [])].sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+    if (!all.length) {
+      box.innerHTML = '<div class="empty">등록된 공지사항이 없습니다.</div>';
+      pager.innerHTML = '';
+      state.visibleNotices = [];
+      return;
+    }
+    const pageSize = 5;
+    const pageCount = Math.ceil(all.length / pageSize);
+    state.noticePage = Math.max(1, Math.min(state.noticePage, pageCount));
+    const start = (state.noticePage - 1) * pageSize;
+    state.visibleNotices = all.slice(start, start + pageSize);
+    box.innerHTML = state.visibleNotices.map((item, i) => {
+      const required = item.pinned ? '<span class="notice-required">필독</span>' : '';
+      return `<button class="notice-row" type="button" onclick="openNoticeModal(${i})"><span class="notice-title">${esc(item.title)}</span><span class="notice-meta">${required}<span class="notice-date">${esc(item.date || '')}</span></span></button>`;
+    }).join('');
+    pager.innerHTML = Array.from({ length: pageCount }, (_, index) => {
+      const page = index + 1;
+      return `<button class="${page === state.noticePage ? 'active' : ''}" type="button" onclick="setNoticePage(${page})">${page}</button>`;
+    }).join('');
+  }
+
+  function setNoticePage(page) {
+    state.noticePage = page;
+    renderNotices((state.appHome && state.appHome.notices) || []);
+  }
+
+  function renderCachedNotices() {
+    const cached = readNoticeCache();
+    if (cached && cached.length) {
+      if (!state.appHome) state.appHome = {};
+      state.appHome.notices = cached;
+      renderNotices(cached);
+    }
+  }
+
+  function openNoticeModal(index) {
+    const notice = state.visibleNotices[index];
+    if (!notice) return;
+    $('noticeModalTitle').textContent = notice.title || '';
+    $('noticeModalDate').textContent = notice.date || '';
+    $('noticeModalBody').innerHTML = renderNoticeBody(notice);
+    $('noticeModalDim').classList.add('active');
+    markNoticeViewed(notice);
+  }
+
+  function markNoticeViewed(notice) {
+    if (!notice || !notice.id || !state.user) return;
+    gasAction('markNoticeViewed', {
+      noticeId: notice.id,
+      title: notice.title || '',
+      name: state.user.name,
+      agency: state.user.agency,
+    }).catch(err => console.warn('markNoticeViewed failed', err));
+  }
+
+  function closeNoticeModal() { $('noticeModalDim').classList.remove('active'); }
+
+  function renderNoticeBody(notice) {
+    const blocks = Array.isArray(notice.blocks) ? notice.blocks : [];
+    if (!blocks.length && notice.content) return `<div class="notice-content">${esc(notice.content)}</div>`;
+    if (!blocks.length) return '<div class="empty">공지 내용이 없습니다.</div>';
+    let html = '';
+    for (let i = 0; i < blocks.length; i++) {
+      const block = blocks[i] || {};
+      if (block.type === 'bulleted_list_item' || block.type === 'numbered_list_item') {
+        const listType = block.type === 'numbered_list_item' ? 'ol' : 'ul';
+        const listItems = [];
+        while (i < blocks.length && blocks[i] && blocks[i].type === block.type) {
+          listItems.push(`<li>${esc(blocks[i].text || '')}</li>`);
+          i++;
+        }
+        i--;
+        html += `<${listType} class="notice-list">${listItems.join('')}</${listType}>`;
+      } else {
+        html += renderNoticeBlock(block);
+      }
+    }
+    return html;
+  }
+
+  function renderNoticeBlock(block) {
+    if (block.type === 'image' && block.url) return `<div><img class="notice-image" src="${esc(block.url)}" alt="">${block.caption ? `<div class="list-meta">${esc(block.caption)}</div>` : ''}</div>`;
+    if (block.type === 'divider') return '<hr>';
+    if (block.type === 'table') return renderNoticeTable(block);
+    if (block.type === 'heading_1') return `<div class="notice-heading h1">${esc(block.text || '')}</div>`;
+    if (block.type === 'heading_2') return `<div class="notice-heading h2">${esc(block.text || '')}</div>`;
+    if (block.type === 'heading_3') return `<div class="notice-heading h3">${esc(block.text || '')}</div>`;
+    if (block.type === 'quote' || block.type === 'callout') return `<div class="notice-quote">${esc(block.text || '')}</div>`;
+    if (block.type === 'to_do') return `<label class="notice-todo"><input type="checkbox" ${block.checked ? 'checked' : ''} disabled><span>${esc(block.text || '')}</span></label>`;
+    if (block.type === 'link' && block.url) return `<a class="notice-link" href="${esc(block.url)}" target="_blank" rel="noopener">${esc(block.text || block.url)}</a>`;
+    return `<div class="notice-content">${esc(block.text || '')}</div>`;
+  }
+
+  function renderNoticeTable(block) {
+    const rows = Array.isArray(block.rows) ? block.rows : [];
+    if (!rows.length) return '';
+    const body = rows.map((row, rowIndex) => {
+      const cells = (row || []).map((cell, colIndex) => {
+        const header = (block.hasColumnHeader && rowIndex === 0) || (block.hasRowHeader && colIndex === 0);
+        const tag = header ? 'th' : 'td';
+        return `<${tag}>${esc(cell || '')}</${tag}>`;
+      }).join('');
+      return `<tr>${cells}</tr>`;
+    }).join('');
+    return `<div class="notice-table-wrap"><table class="notice-table">${body}</table></div>`;
+  }
+
+  function saveNoticeCache(notices) { try { localStorage.setItem(NOTICE_CACHE_KEY, JSON.stringify(notices || [])); } catch {} }
+  function readNoticeCache() { try { return JSON.parse(localStorage.getItem(NOTICE_CACHE_KEY) || '[]'); } catch { return []; } }
+
+  function saveSkinRequestsCache(items) { try { localStorage.setItem(SKIN_REQUESTS_CACHE_KEY, JSON.stringify(items || [])); } catch {} }
+  function readSkinRequestsCache() { try { return JSON.parse(localStorage.getItem(SKIN_REQUESTS_CACHE_KEY) || '[]'); } catch { return []; } }
+  function renderCachedSkinRequests() {
+    const cached = readSkinRequestsCache();
+    if (cached.length) renderSkinRequests(cached);
+  }
+
+  function renderSkinRequests(items) {
+    const list = Array.isArray(items) ? items : [];
+    const box = $('skinRequestList');
+    updateSkinRequestHome(list);
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">스킨 요청 내역이 없습니다.</div>';
+      return;
+    }
+    box.innerHTML = list.map(item => {
+      const links = [
+        item.resultUrl ? `<a href="${esc(item.resultUrl)}" target="_blank" rel="noopener" style="font-size:12px;text-decoration:underline">결과물 보기</a>` : '',
+        item.blogUrl ? `<a href="${esc(item.blogUrl)}" target="_blank" rel="noopener" style="font-size:12px;text-decoration:underline">블로그 보기</a>` : '',
+      ].join('');
+      return `<div class="list-item"><div class="list-title">${esc(item.skin || '스킨 요청')} · ${esc(item.date || '')}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="${item.status === '완료' ? 'list-meta done' : 'list-meta'}">${esc(item.status || '요청')}</div><div style="display:flex;gap:8px">${links}</div></div></div>`;
+    }).join('');
+  }
+
+  function updateSkinRequestHome(items) {
+    const latest = (items || [])[0];
+    const banner = $('skinRequestBanner');
+    const title = $('skinRequestBannerTitle');
+    const revision = $('skinRevisionPanel');
+    const actions = $('skinHomeActions');
+    const finalActions = $('skinFinalActions');
+    banner.disabled = false;
+    banner.style.display = 'block';
+    actions.style.display = 'flex';
+    finalActions.classList.remove('active');
+    revision.classList.remove('active');
+    revision.dataset.pageId = '';
+    title.textContent = '블로그 스킨 제작 요청';
+    if (!latest) {
+      return;
+    }
+    if (isSkinFinalStatus(latest.status)) {
+      if (isSkinResultAcknowledged(latest)) {
+        actions.style.display = 'none';
+        return;
+      }
+      banner.style.display = 'none';
+      $('skinResultButton').textContent = latest.status === '수정완료' ? '스킨 수정 완료' : '스킨 결과';
+      $('skinResultButton').disabled = !(latest.resultUrl || latest.blogUrl);
+      finalActions.classList.add('active');
+      revision.dataset.pageId = latest.pageId || '';
+      return;
+    }
+    banner.disabled = true;
+  }
+
+  function isSkinFinalStatus(status) {
+    return ['완료', '수정완료'].includes(String(status || '').replace(/\s/g, ''));
+  }
+
+  function openSkinResult(item) {
+    const url = item && (item.resultUrl || item.blogUrl);
+    if (url) window.open(url, '_blank', 'noopener');
+  }
+
+  function openCurrentSkinResult() {
+    const latest = ((state.appHome && state.appHome.skinRequests) || readSkinRequestsCache())[0];
+    openSkinResult(latest);
+  }
+
+  function openSkinRevision() {
+    $('skinRevisionPanel').classList.add('active');
+    $('skinRevisionDetails').focus();
+  }
+
+  function skinResultAcknowledgementKey(item) {
+    return `skinResultAcknowledged:${state.user.name}:${state.user.agency}:${item.pageId || item.date || ''}`;
+  }
+
+  function isSkinResultAcknowledged(item) {
+    try { return localStorage.getItem(skinResultAcknowledgementKey(item)) === '1'; } catch { return false; }
+  }
+
+  function acknowledgeSkinResult() {
+    const latest = ((state.appHome && state.appHome.skinRequests) || readSkinRequestsCache())[0];
+    if (!latest) return;
+    if (!confirm('최종 확인을 완료하시겠습니까?\n취소를 누르면 계속 결과 확인과 수정사항 요청을 할 수 있습니다.')) return;
+    try { localStorage.setItem(skinResultAcknowledgementKey(latest), '1'); } catch {}
+    $('skinRevisionPanel').classList.remove('active');
+    updateSkinRequestHome((state.appHome && state.appHome.skinRequests) || [latest]);
+    alert('스킨 결과 확인이 완료되었습니다.\n추후 스킨 수정 요청은 이메일로 문의해주세요.');
+  }
+
+  async function submitSkinRevision() {
+    const panel = $('skinRevisionPanel');
+    const details = $('skinRevisionDetails').value.trim();
+    if (!details) return setPageStatus('skinRevisionStatus', '수정사항을 입력해주세요.', 'error');
+    try {
+      setPageStatus('skinRevisionStatus', '요청 중입니다.');
+      const result = await gasAction('submitSkinRevision', {
+        name: state.user.name,
+        agency: state.user.agency,
+        pageId: panel.dataset.pageId || '',
+        details: details,
+      });
+      $('skinRevisionDetails').value = '';
+      setPageStatus('skinRevisionStatus', result.message || '수정사항 요청이 접수되었습니다.', 'ok');
+    } catch (e) {
+      setPageStatus('skinRevisionStatus', e.message || String(e), 'error');
+    }
+  }
+
+  function saveCompletedPostsCache(posts) { try { localStorage.setItem(COMPLETED_POSTS_CACHE_KEY, JSON.stringify(posts || [])); } catch {} }
+  function readCompletedPostsCache() { try { return JSON.parse(localStorage.getItem(COMPLETED_POSTS_CACHE_KEY) || '[]'); } catch { return []; } }
+  function renderCachedCompletedPosts() {
+    const cached = mergeLocalPendingPosts(readPendingPostsCache(), readCompletedPostsCache());
+    if (cached && cached.length) renderCompletedPosts(cached); else updateCompletedBadge([]);
+  }
+
+  function savePendingPostsCache(posts) { try { localStorage.setItem(PENDING_POSTS_CACHE_KEY, JSON.stringify(posts || [])); } catch {} }
+  function readPendingPostsCache() { try { return JSON.parse(localStorage.getItem(PENDING_POSTS_CACHE_KEY) || '[]'); } catch { return []; } }
+
+  function saveMyPostsCache(posts) { try { localStorage.setItem(MY_POSTS_CACHE_KEY, JSON.stringify(posts || [])); } catch {} }
+  function readMyPostsCache() { try { return JSON.parse(localStorage.getItem(MY_POSTS_CACHE_KEY) || '[]'); } catch { return []; } }
+  function renderCachedMyPosts() { const cached = readMyPostsCache(); if (cached && cached.length) renderMyPosts(cached); }
+
+  function saveUploadContentsCache(posts) { try { localStorage.setItem(UPLOAD_CONTENTS_CACHE_KEY, JSON.stringify(posts || [])); } catch {} }
+  function readUploadContentsCache() { try { return JSON.parse(localStorage.getItem(UPLOAD_CONTENTS_CACHE_KEY) || '[]'); } catch { return []; } }
+
+  // ─────────────────────────────
+  // 원고 리스트
+  // ─────────────────────────────
+  function renderCompletedPosts(posts) {
+    const box = $('completedPostList');
+    updateCompletedBadge(posts);
+    const activePosts = (posts || []).filter(p => p.status !== '완료');
+    if (!activePosts.length) return box.innerHTML = '<div class="empty">접수된 내역이 없습니다.</div>';
+    box.innerHTML = activePosts.map(p => {
+      const isDone = p.status === '완료';
+      const statusClass = isDone ? 'list-meta done' : 'list-meta';
+      const link = isDone && p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" style="font-size:12px;color:#111827;text-decoration:underline">원고보기</a>` : '';
+      return `<div class="list-item"><div class="list-title">${esc(p.title || '제목 없음')} - ${esc(p.date || '')}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="${statusClass}">${esc(p.status || '')}</div><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end">${link}</div></div></div>`;
+    }).join('');
+  }
+
+  function renderMyPosts(posts) {
+    const box = $('myPostList');
+    if (!posts || !posts.length) return box.innerHTML = '<div class="empty">원고 내역이 없습니다.</div>';
+    const groups = groupPostsByMonth(posts);
+    box.innerHTML = Object.keys(groups).map((month, index) => {
+      const items = groups[month].map(p => {
+        const checkAttr = label => p.status === '완료' && p.pageId ? ` onclick="markCompletedPostChecked('${esc(p.pageId)}', '${label}')"` : '';
+        const googleLink = p.googleUrl ? `<a href="${esc(p.googleUrl)}" target="_blank" rel="noopener"${checkAttr('구글원고')} style="font-size:12px;color:#111827;text-decoration:underline">구글원고</a>` : '';
+        const uploadLink = p.uploadUrl ? `<a href="${esc(p.uploadUrl)}" target="_blank" rel="noopener"${checkAttr('업로드보기')} style="font-size:12px;color:#111827;text-decoration:underline">업로드보기</a>` : '';
+        const draftLink = p.draftUrl ? `<a href="${esc(p.draftUrl)}" target="_blank" rel="noopener"${checkAttr('원고보기')} style="font-size:12px;color:#111827;text-decoration:underline">원고보기</a>` : '';
+        const fallbackLink = !googleLink && !uploadLink && !draftLink && p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener"${checkAttr('원고보기')} style="font-size:12px;color:#111827;text-decoration:underline">원고보기</a>` : '';
+        const type = p.type ? `<span class="list-meta">${esc(p.type)} · </span>` : '';
+        return `<div class="list-item"><div class="list-title">${esc(p.title || '제목 없음')} - ${esc(p.date || '')}</div><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="${p.status === '완료' ? 'list-meta done' : 'list-meta'}">${type}${esc(p.status || '')}</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${googleLink}${uploadLink}${draftLink}${fallbackLink}</div></div></div>`;
+      }).join('');
+      const collapsed = index === 0 ? '' : ' collapsed';
+      const symbol = index === 0 ? '▾' : '▸';
+      return `<div class="month-group${collapsed}"><button class="month-head" type="button" onclick="toggleMonthGroup(this)"><span>${esc(month)}</span><span class="month-count">${groups[month].length}건 ${symbol}</span></button><div class="month-items">${items}</div></div>`;
+    }).join('');
+  }
+
+  function toggleMonthGroup(btn) {
+    const group = btn.closest('.month-group');
+    if (!group) return;
+    group.classList.toggle('collapsed');
+    const count = btn.querySelector('.month-count');
+    if (count) count.textContent = count.textContent.replace(/[▾▸]$/, group.classList.contains('collapsed') ? '▸' : '▾');
+  }
+
+  function groupPostsByMonth(posts) {
+    return (posts || []).reduce((acc, post) => {
+      const month = getPostMonthLabel(post.date);
+      (acc[month] ||= []).push(post);
+      return acc;
+    }, {});
+  }
+
+  function getPostMonthLabel(dateText) {
+    const value = String(dateText || '').trim();
+    const match = value.match(/^(\d{4})-(\d{1,2})/);
+    if (match) return `${match[1]}년 ${Number(match[2])}월`;
+    return '날짜 없음';
+  }
+
+  function addRequestToHomeList(item) {
+    const pending = [item, ...readPendingPostsCache().filter(p => p && p.localId !== item.localId)];
+    savePendingPostsCache(pending);
+    const current = readCompletedPostsCache().filter(p => p.status !== '완료');
+    const next = mergeLocalPendingPosts(pending, current);
+    renderCompletedPosts(next);
+    saveCompletedPostsCache(next);
+    state.appHome = { ...(state.appHome || {}), completedPosts: next };
+  }
+
+  function updatePendingHomePost(localId, patch) {
+    const pending = readPendingPostsCache().map(post => {
+      return post && post.localId === localId ? { ...post, ...patch } : post;
+    });
+    savePendingPostsCache(pending);
+    const current = ((state.appHome && state.appHome.completedPosts) || readCompletedPostsCache() || [])
+      .filter(post => !(post && post.localId === localId))
+      .filter(post => !(post && post.localPending));
+    const next = mergeLocalPendingPosts(pending, current);
+    state.appHome = { ...(state.appHome || {}), completedPosts: next };
+    saveCompletedPostsCache(next);
+    renderCompletedPosts(next);
+  }
+
+  function mergeLocalPendingPosts(localPendingPosts, serverPosts) {
+    const result = [];
+    (localPendingPosts || []).forEach(item => {
+      if (item && !hasSimilarPost_(serverPosts, item) && !hasSimilarPost_(result, item)) result.push(item);
+    });
+    return result.concat(serverPosts || []);
+  }
+
+  function hasSimilarPost_(posts, item) {
+    const targetId = String(item && item.pageId || '');
+    const targetTitle = normalizeText_(item && item.title);
+    const targetDate = normalizeText_(item && item.date);
+    return (posts || []).some(post => {
+      if (targetId && String(post && post.pageId || '') === targetId) return true;
+      const postTitle = normalizeText_(post && post.title);
+      const postDate = normalizeText_(post && post.date);
+      const titleMatches = !!targetTitle && !!postTitle && (postTitle === targetTitle || postTitle.includes(targetTitle) || targetTitle.includes(postTitle));
+      const dateMatches = !targetDate || !postDate || postDate === targetDate;
+      return titleMatches && dateMatches;
+    });
+  }
+
+  function normalizeText_(value) {
+    return String(value || '').replace(/\s+/g, '').toLowerCase();
+  }
+
+  function markCompletedPostChecked(pageId, viewType) {
+    if (!pageId || !state.user) return;
+    clearCompletedPostLocally(pageId);
+    gasAction('markCompletionChecked', { name: state.user.name, agency: state.user.agency, pageId, viewType: viewType || '원고보기' })
+      .catch(err => console.warn('markCompletionChecked failed', err));
+  }
+
+  function getUncheckedCompletedCount(posts) {
+    return (posts || []).filter(p => p.status === '완료' && !p.completedChecked && !p.completedCheckedAt).length;
+  }
+
+  function updateCompletedBadge(posts) {
+    const badge = $('completedBadge');
+    if (!badge) return;
+    const count = getUncheckedCompletedCount(posts);
+    badge.textContent = count > 99 ? '99+' : String(count);
+    badge.classList.toggle('active', count > 0);
+  }
+
+  function clearCompletedPostLocally(pageId) {
+    const current = ((state.appHome && state.appHome.completedPosts) || readCompletedPostsCache() || []).map(post => {
+      if (post.pageId === pageId) return { ...post, completedChecked: true, completedCheckedAt: new Date().toISOString() };
+      return post;
+    });
+    state.appHome = { ...(state.appHome || {}), completedPosts: current };
+    saveCompletedPostsCache(current);
+    renderCompletedPosts(current);
+  }
+
+  function renderUploadContents(posts) {
+    const box = $('uploadContentsList');
+    if (!posts || !posts.length) return box.innerHTML = '<div class="empty">업로드된 콘텐츠가 없습니다.</div>';
+    box.innerHTML = posts.map(p => {
+      const label = esc(p.linkLabel || p.model || p.title || '콘텐츠 보기');
+      const meta = p.status && !p.url ? `<div class="list-meta">${esc(p.status)}</div>` : '';
+      return `<div class="list-item"><div class="list-title">${esc(p.title || '제목 없음')} - ${esc(p.date || '')}</div>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" style="font-size:12px;color:#111827;text-decoration:underline">${label}</a>` : meta}</div>`;
+    }).join('');
+  }
+
+  // ─────────────────────────────
+  // 차량 옵션
+  // ─────────────────────────────
+  function getRequestFormSnapshot() {
+    return {
+      uploadBlog: $('requestUploadBlog').value,
+      deliveryDate: $('deliveryDate').value,
+      vehicleModel: $('vehicleModel').value,
+      vehicleTrim: $('vehicleTrim').value,
+      vehicleColor: $('vehicleColor').value,
+      vehicleWheel: $('vehicleWheel').value,
+      visitRoutes: getActiveChoices('visitRouteChoices'),
+      satisfactionPoints: getActiveChoices('satisfactionChoices'),
+      customerHistory: $('customerHistory').value,
+      deliveryMood: $('deliveryMood').value,
+    };
+  }
+
+  function isRequestFormDirty() {
+    const snapshot = getRequestFormSnapshot();
+    return !!(
+      snapshot.uploadBlog ||
+      snapshot.deliveryDate ||
+      snapshot.vehicleModel ||
+      snapshot.vehicleTrim ||
+      snapshot.vehicleColor ||
+      snapshot.vehicleWheel ||
+      snapshot.visitRoutes.length ||
+      snapshot.satisfactionPoints.length ||
+      snapshot.customerHistory.trim() ||
+      snapshot.deliveryMood.trim() ||
+      getInspectionFiles().length
+    );
+  }
+
+  function setupRequestOptions(options) {
+    const snapshot = getRequestFormSnapshot();
+    state.options = options || FALLBACK_OPTIONS;
+    const vehicles = state.options.vehicles || FALLBACK_OPTIONS.vehicles;
+    $('vehicleModel').innerHTML = '<option value="">모델 선택</option>' + Object.keys(vehicles).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    if (snapshot.vehicleModel && vehicles[snapshot.vehicleModel]) $('vehicleModel').value = snapshot.vehicleModel;
+    renderChoices('visitRouteChoices', state.options.visitRoutes || FALLBACK_OPTIONS.visitRoutes, snapshot.visitRoutes);
+    renderChoices('satisfactionChoices', state.options.satisfactionPoints || FALLBACK_OPTIONS.satisfactionPoints, snapshot.satisfactionPoints);
+    updateVehicleChildren(snapshot);
+  }
+
+  function updateVehicleChildren(snapshot) {
+    snapshot = snapshot || {};
+    const vehicle = (state.options.vehicles || FALLBACK_OPTIONS.vehicles)[$('vehicleModel').value] || { trims: [], colors: [], wheels: [] };
+    setSelectOptions('vehicleTrim', '트림 선택', vehicle.trims, snapshot.vehicleTrim || $('vehicleTrim').value);
+    setSelectOptions('vehicleColor', '색상 선택', vehicle.colors, snapshot.vehicleColor || $('vehicleColor').value);
+    setSelectOptions('vehicleWheel', '휠 선택', vehicle.wheels, snapshot.vehicleWheel || $('vehicleWheel').value);
+  }
+
+  function setSelectOptions(id, placeholder, items, selectedValue) {
+    $(id).innerHTML = `<option value="">${placeholder}</option>` + (items || []).map(item => `<option value="${esc(item)}">${esc(item)}</option>`).join('');
+    if (selectedValue && (items || []).indexOf(selectedValue) !== -1) $(id).value = selectedValue;
+  }
+
+  function renderChoices(id, items, activeValues) {
+    activeValues = activeValues || [];
+    $(id).innerHTML = (items || []).map(item => {
+      const active = activeValues.indexOf(item) !== -1 ? ' active' : '';
+      return `<button type="button" class="choice${active}" data-value="${esc(item)}" onclick="toggleChoice(this)">${esc(item)}</button>`;
+    }).join('');
+  }
+
+  function toggleChoice(btn) { btn.classList.toggle('active'); }
+  function getActiveChoices(id) { return Array.from($(id).querySelectorAll('.choice.active')).map(b => b.dataset.value); }
+
+  // ─────────────────────────────
+  // 사진 UI
+  // ─────────────────────────────
+  function getInspectionFiles() {
+    return state.inspectionPhotoFiles || [];
+  }
+
+  function addInspectionPhotoFiles(input) {
+    const files = Array.from(input.files || []);
+    if (files.length) state.inspectionPhotoFiles = getInspectionFiles().concat(files);
+    input.value = '';
+    updateInspectionUI();
+  }
+
+  function updateInspectionUI() {
+    const files = getInspectionFiles();
+    $('inspectionFileName').textContent = files.length ? `총 ${files.length}개 선택됨` : '';
+    updateRequestPhotoGuide();
+    state.previewUrls.forEach(u => URL.revokeObjectURL(u));
+    state.previewUrls = [];
+    $('inspectionPreview').innerHTML = files.map(file => {
+      const url = URL.createObjectURL(file);
+      state.previewUrls.push(url);
+      return `<div class="photo-thumb"><img src="${url}" alt=""><span>${esc(file.name)}</span></div>`;
+    }).join('');
+  }
+
+  function updateRequestPhotoGuide() {
+    const type = $('requestUploadBlog').value;
+    const count = getInspectionFiles().length;
+    if (type === '본인 블로그') {
+      $('inspectionGuide').textContent = '본인 블로그는 사진 없이도 제출할 수 있습니다. 사진을 선택하면 함께 저장됩니다.';
+    } else if (type === '지점 블로그') {
+      $('inspectionGuide').textContent = `지점 블로그도 사진 없이 제출할 수 있습니다. 사진을 선택하면 함께 저장됩니다. 현재 ${count}장 선택됨.`;
+    } else {
+      $('inspectionGuide').textContent = '업로드 블로그를 선택하면 사진 제출 기준이 표시됩니다.';
+    }
+  }
+
+  function clearRequestForm() {
+    $('deliveryDate').value = '';
+    $('vehicleModel').value = '';
+    updateVehicleChildren();
+    $('customerHistory').value = '';
+    $('deliveryMood').value = '';
+    $('inspectionFiles').value = '';
+    $('inspectionCameraFiles').value = '';
+    state.inspectionPhotoFiles = [];
+    $('inspectionFileName').textContent = '';
+    updateRequestPhotoGuide();
+    state.previewUrls.forEach(u => URL.revokeObjectURL(u));
+    state.previewUrls = [];
+    $('inspectionPreview').innerHTML = '';
+    document.querySelectorAll('.choice.active').forEach(b => b.classList.remove('active'));
+  }
+
+  // ─────────────────────────────
+  // 페이지 네비게이션
+  // ─────────────────────────────
+  function openDrawer()  { $('drawerDim').classList.add('active'); $('drawer').classList.add('active'); }
+  function closeDrawer() { $('drawerDim').classList.remove('active'); $('drawer').classList.remove('active'); }
+  function openSkinRequest() {
+    const latest = ((state.appHome && state.appHome.skinRequests) || readSkinRequestsCache())[0];
+    if (latest && isSkinFinalStatus(latest.status)) {
+      openSkinResult(latest);
+      $('skinRevisionPanel').classList.add('active');
+      $('skinRevisionDetails').focus();
+      return;
+    }
+    if (latest) return;
+    openPage('skinSelectPage');
+  }
+  function toggleSkinPreview(kind) {
+    const one = $('skinPreviewOne'); const two = $('skinPreviewTwo');
+    const target = kind === 'one' ? one : two;
+    const wasOpen = target.style.display !== 'none';
+    one.style.display = 'none'; two.style.display = 'none';
+    if (!wasOpen) target.style.display = 'grid';
+  }
+  function startSkinRequest(skin) {
+    state.skinDraft = skin;
+    state.skinReferenceFiles = [];
+    $('skinReferenceFiles').value = '';
+    $('skinReferenceFileList').textContent = '';
+    const presetSkin = skin === '1번' || skin === '2번';
+    $('skinFormTitle').textContent = '블로그 스킨 제작 요청';
+    $('skinFormTitle').style.display = presetSkin ? 'none' : 'block';
+    const previewSource = presetSkin ? $(skin === '1번' ? 'skinPreviewOne' : 'skinPreviewTwo').querySelector('.skin-preview-pc').src : '';
+    $('skinFormPreview').src = previewSource;
+    $('skinFormPreview').style.display = presetSkin ? 'block' : 'none';
+    $('skinDesignFields').style.display = skin === '기타' ? 'none' : 'grid';
+    $('skinReferenceFields').style.display = skin === '기타' ? 'grid' : 'none';
+    $('skinProfileField').style.display = skin === '2번' ? 'grid' : 'none';
+    $('skinIntroField').style.display = skin === '2번' ? 'grid' : 'none';
+    $('skinMenuLabel').textContent = skin === '2번' ? '상단 메뉴' : '하단 메뉴 (필수)';
+    $('skinMenuToggleText').textContent = skin === '2번' ? '상단 메뉴 사용' : '이모지 사용';
+    $('skinMenuEnabled').checked = false;
+    renderSkinControls();
+    openPage('skinFormPage');
+  }
+  function renderSkinControls() {
+    const snsOptions = ['시승신청', '리틀리/링크트리', '카카오톡', '유튜브', '인스타그램', '기타'];
+    $('skinSnsRows').innerHTML = snsOptions.map((name, index) => `<div class="skin-control-row"><label class="check-row"><input type="checkbox" data-skin-sns="${name}" onchange="toggleSkinSnsInput(this)"><span>${name}</span></label><input id="skinSnsUrl${index}" type="text" placeholder="URL 입력" disabled></div>`).join('');
+    const menuCount = state.skinDraft === '2번' ? 5 : 3;
+    $('skinMenuRows').innerHTML = Array.from({ length: menuCount }, (_, index) => `<div class="skin-menu-row"><input id="skinMenuName${index}" type="text" placeholder="메뉴명"><input id="skinMenuUrl${index}" type="text" placeholder="URL 입력"><label class="check-row"><input id="skinMenuBlog${index}" type="checkbox"><span>블로그</span></label></div>`).join('');
+    toggleSkinMenuRows();
+  }
+  function toggleSkinSnsInput(checkbox) {
+    const selected = [...document.querySelectorAll('[data-skin-sns]:checked')];
+    if (selected.length > 4) {
+      checkbox.checked = false;
+      setPageStatus('skinFormStatus', 'SNS 버튼은 최대 4개까지 선택할 수 있습니다.', 'error');
+      return;
+    }
+    const index = [...document.querySelectorAll('[data-skin-sns]')].indexOf(checkbox);
+    const input = $('skinSnsUrl' + index);
+    input.disabled = !checkbox.checked;
+    if (!checkbox.checked) input.value = '';
+  }
+  function toggleSkinMenuRows() {
+    const menuRequired = state.skinDraft === '1번';
+    $('skinMenuRows').style.display = menuRequired || $('skinMenuEnabled').checked ? 'grid' : 'none';
+  }
+  function collectSkinSns() {
+    const buttons = [];
+    const links = [];
+    [...document.querySelectorAll('[data-skin-sns]:checked')].forEach((checkbox, index) => {
+      const position = [...document.querySelectorAll('[data-skin-sns]')].indexOf(checkbox);
+      const url = $('skinSnsUrl' + position).value.trim();
+      buttons.push(checkbox.dataset.skinSns);
+      if (url) links.push(checkbox.dataset.skinSns + ': ' + url);
+    });
+    return { buttons: buttons, links: links };
+  }
+  function collectSkinMenus() {
+    if (state.skinDraft === '2번' && !$('skinMenuEnabled').checked) return '';
+    const rows = [];
+    const count = state.skinDraft === '2번' ? 5 : 3;
+    for (let index = 0; index < count; index += 1) {
+      const name = $('skinMenuName' + index).value.trim();
+      const url = $('skinMenuUrl' + index).value.trim();
+      const blog = $('skinMenuBlog' + index).checked;
+      if (name && (url || blog)) rows.push(`${name}: ${blog ? '블로그 메뉴' : url}`);
+    }
+    return rows.join('\n');
+  }
+  function toggleSkinBackgroundFile() { $('skinBackgroundFileField').style.display = $('skinBackgroundChoice').value === '개인 차량 사진' ? 'grid' : 'none'; }
+  function toggleSkinAccountFields() { $('skinAccountFields').style.display = $('skinSetupMethod').value === '요청' ? 'grid' : 'none'; }
+  function skinFileData(file) { return file ? readFileAsDataUrl(file) : Promise.resolve(''); }
+  function addSkinReferenceFiles() {
+    const input = $('skinReferenceFiles');
+    const existing = new Set(state.skinReferenceFiles.map(file => file.name + ':' + file.size + ':' + file.lastModified));
+    [...input.files].forEach(file => {
+      const key = file.name + ':' + file.size + ':' + file.lastModified;
+      if (!existing.has(key)) state.skinReferenceFiles.push(file);
+    });
+    $('skinReferenceFileList').textContent = state.skinReferenceFiles.map(file => file.name).join(', ');
+    input.value = '';
+  }
+  async function submitSkinRequestFromApp() {
+    const skin = state.skinDraft || '기타';
+    const setupMethod = $('skinSetupMethod').value;
+    const accountId = $('skinAccountId').value.trim();
+    const accountPassword = $('skinAccountPassword').value;
+    const sns = collectSkinSns();
+    const menuUrls = collectSkinMenus();
+    if (setupMethod === '요청' && (!accountId || !accountPassword)) return setPageStatus('skinFormStatus', '아이디와 비밀번호를 입력해주세요.', 'error');
+    if (skin === '1번' && !menuUrls) return setPageStatus('skinFormStatus', '하단 메뉴를 최소 1개 입력해주세요.', 'error');
+    const referenceFiles = await Promise.all(state.skinReferenceFiles.map(skinFileData));
+    const payload = { name:state.user.name, agency:state.user.agency, skin:skin, phone:$('skinPhone').value.trim(), backgroundChoice:$('skinBackgroundChoice').value, backgroundPhoto:await skinFileData($('skinBackgroundPhoto').files[0]), profilePhoto:await skinFileData($('skinProfilePhoto').files[0]), introduction:$('skinIntroduction').value.trim(), snsButtons:sns.buttons, snsLinks:sns.links, menuOption:$('skinMenuEnabled').checked, menuUrls:menuUrls, requestDetails:$('skinDetails').value.trim(), reference:skin === '기타' ? $('skinReference').value.trim() : '', referenceFiles:referenceFiles, setupMethod:setupMethod, accountId:accountId, accountPassword:accountPassword };
+    try {
+      $('skinSubmitButton').disabled = true; setPageStatus('skinFormStatus', '요청 중입니다.');
+      const result = await gasAction('submitNotionSkinRequest', payload);
+      setPageStatus('skinFormStatus', '접수가 완료되었습니다.', 'ok');
+      state.appHome = { ...(state.appHome || {}), skinRequests:[{ skin:skin, status:'요청', date:new Date().toISOString().slice(0,10) }, ...((state.appHome && state.appHome.skinRequests) || [])] };
+      renderSkinRequests(state.appHome.skinRequests);
+      alert('완료됐습니다.');
+      openPage('mainPage');
+    } catch (e) { setPageStatus('skinFormStatus', e.message || String(e), 'error'); }
+    finally { $('skinSubmitButton').disabled = false; }
+  }
+  function openPageFromDrawer(pageId) { closeDrawer(); openPage(pageId); }
+  function openPlaceholder(title) { closeDrawer(); $('placeholderTitle').textContent = title; openPage('placeholderPage'); }
+
+  function openPage(pageId) {
+    document.querySelectorAll('#homeScreen .page').forEach(p => p.classList.remove('active'));
+    $(pageId).classList.add('active');
+    markTrafficVisit(pageId);
+
+    if (pageId === 'renaultDraftPage') {
+      const profile = (state.appHome && state.appHome.profile) || {};
+      if (!$('renaultUploadBlog').value) $('renaultUploadBlog').value = profile.uploadBlog || '';
+      toggleRenaultPhotoField();
+      setPageStatus('renaultDraftStatus', '');
+    }
+
+    if (pageId === 'campaignPage') {
+      showCampaignDone();
+    }
+
+    if (pageId === 'campaignScorePage') {
+      loadCampaignScore();
+    }
+
+    if (pageId === 'skinRequestsPage') {
+      renderCachedSkinRequests();
+      gasAction('getMySkinRequests', { name: state.user.name, agency: state.user.agency })
+        .then(items => {
+          const list = Array.isArray(items) ? items : [];
+          renderSkinRequests(list);
+          saveSkinRequestsCache(list);
+          state.appHome = { ...(state.appHome || {}), skinRequests: list };
+        })
+        .catch(e => {
+          if (!readSkinRequestsCache().length) renderSkinRequests([]);
+        });
+    }
+
+    if (pageId === 'postsPage') {
+      renderCachedMyPosts();
+      gasAction('getMyPosts', { name: state.user.name, agency: state.user.agency })
+        .then(posts => {
+          const list = Array.isArray(posts) ? posts : [];
+          renderMyPosts(list);
+          saveMyPostsCache(list);
+        })
+        .catch(e => {
+          if (!readMyPostsCache().length) renderMyPosts([{ title: '목록을 불러오지 못했습니다', status: e.message }]);
+        });
+    }
+
+    if (pageId === 'uploadContentsPage') {
+      // 캐시 먼저
+      const cached = readUploadContentsCache();
+      if (cached.length) renderUploadContents(cached);
+      // 새 데이터 로드
+      gasAction('getUploadContents', { name: state.user.name, agency: state.user.agency })
+        .then(posts => {
+          const list = Array.isArray(posts) ? posts : [];
+          renderUploadContents(list);
+          saveUploadContentsCache(list);
+        })
+        .catch(e => {
+          if (!cached.length) renderUploadContents([{ title: '업로드 콘텐츠를 불러오지 못했습니다', status: e.message }]);
+        });
+    }
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function logout() {
+    localStorage.removeItem(SESSION_KEY);
+    state.user = null;
+    $('homeScreen').classList.remove('active');
+    $('authScreen').classList.add('active');
+    closeDrawer();
+    showStatus('');
+  }
+
+  // ─────────────────────────────
+  // 공통 유틸
+  // ─────────────────────────────
+  async function withLoading(fn) {
+    if (state.loading) return;
+    state.loading = true;
+    document.querySelectorAll('button').forEach(b => b.disabled = true);
+    try { await fn(); }
+    catch (e) { showStatus(e.message || String(e), 'error'); }
+    finally { state.loading = false; document.querySelectorAll('button').forEach(b => b.disabled = false); }
+  }
+
+  function showStatus(msg, type) { $('status').className = 'status ' + (type || ''); $('status').textContent = msg || ''; }
+  function setPageStatus(id, msg, type) { $(id).className = 'status ' + (type || ''); $(id).textContent = msg || ''; }
+  function saveSession(u) { localStorage.setItem(SESSION_KEY, JSON.stringify(u)); }
+  function readSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } }
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+      reader.readAsDataURL(file);
+    });
+  }
+  function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  // ─────────────────────────────
+  // DEMO 전용: 서버 연결 없이 동작하는 샘플 데이터
+  // ─────────────────────────────
+  const DEMO_MSG = '*데모버전에서는 요청이 접수되지 않습니다.';
+  const DEMO_NOTICES = [{"id": "n1", "pinned": true, "title": "SNS 활동 시책 참여 안내", "date": "2026-06-08", "blocks": [{"type": "bulleted_list_item", "text": "대상 : 전체 영업담당"}, {"type": "bulleted_list_item", "text": "기간 : 6월 8일 ~ 7월 31일"}, {"type": "bulleted_list_item", "text": "점수 : 일반 포스트 1점, 출고후기 2점"}, {"type": "bulleted_list_item", "text": "참여 : 홈 화면 배너에서 최초 1회 신청"}, {"type": "bulleted_list_item", "text": "점수는 매주 금요일 갱신되며, 시책 점수 화면에서 순위를 확인할 수 있습니다."}]}, {"id": "n2", "title": "원고는 어떻게 작성되나요?", "date": "2026-06-29", "blocks": [{"type": "numbered_list_item", "text": "요청 화면에서 차량, 방문 경로, 고객과의 히스토리를 입력합니다."}, {"type": "numbered_list_item", "text": "영업담당별 문체를 반영해 원고 초안이 만들어집니다."}, {"type": "numbered_list_item", "text": "글자 수, 해시태그, 키워드 출현 횟수를 자동으로 검수합니다."}, {"type": "numbered_list_item", "text": "수정이 필요하면 수정 요청을 보내 초안에 반영합니다."}, {"type": "numbered_list_item", "text": "완료되면 홈 화면과 나의 원고 리스트에서 확인합니다."}]}, {"id": "n3", "title": "앱 바탕화면 설정 방법", "date": "2026-06-29", "content": "브라우저 메뉴에서 '홈 화면에 추가'를 선택하면 앱처럼 바로 실행할 수 있습니다."}, {"id": "n4", "title": "v1.2.0 | 최신 업데이트 안내", "date": "2026-06-28", "blocks": [{"type": "bulleted_list_item", "text": "요청을 보내면 홈 화면의 접수된 리스트에 바로 표시됩니다."}, {"type": "bulleted_list_item", "text": "시책 점수 확인 화면이 추가되었습니다."}, {"type": "bulleted_list_item", "text": "공지사항 확인 여부가 기록됩니다."}]}];
+  const DEMO_HOME_POSTS = [{"title": "그랑 콜레오스 하이브리드 출고후기", "date": "2026-11-24", "status": "초안 작성 중", "pageId": "d1"}, {"title": "르노 차량 원고 - 필랑트 하이브리드 장점", "date": "2026-11-22", "status": "접수", "pageId": "d2"}, {"title": "아르카나 출고후기", "date": "2026-11-18", "status": "완료", "pageId": "d3"}];
+  const DEMO_MY_POSTS = [{"title": "그랑 콜레오스 하이브리드 출고후기", "date": "2026-11-24", "type": "출고후기", "status": "초안 작성 중", "pageId": "d1"}, {"title": "르노 차량 원고 - 필랑트 하이브리드 장점", "date": "2026-11-22", "type": "르노 차량", "status": "접수", "pageId": "d2"}, {"title": "아르카나 출고후기", "date": "2026-11-18", "type": "출고후기", "status": "완료", "pageId": "d3"}, {"title": "그랑 콜레오스 가솔린 출고후기", "date": "2026-10-30", "type": "출고후기", "status": "완료", "pageId": "d4"}, {"title": "르노 차량 원고 - 아르카나 연비", "date": "2026-10-12", "type": "르노 차량", "status": "완료", "pageId": "d5"}];
+  const DEMO_UPLOADS = [{"title": "아르카나 출고후기", "date": "2026-11-18", "status": "업로드 완료"}, {"title": "그랑 콜레오스 가솔린 출고후기", "date": "2026-10-30", "status": "업로드 완료"}];
+  function demoDelay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function rpc(name, body) {
+    await demoDelay(250);
+    if (name === 'list_agencies') return [{ agency: '본사' }];
+    if (name === 'login_sales_member') {
+      if (!body || body.p_name !== '데모' || body.p_agency !== '본사' || body.p_password !== 'qwer1234') throw new Error('이름, 소속 대리점 또는 비밀번호가 올바르지 않습니다.');
+      return { loggedIn: true, name: '데모', agency: '본사', notionPageId: 'demo' };
+    }
+    return {};
+  }
+
+  async function gasAction(action, body) {
+    await demoDelay(120);
+    if (action === 'getNotices') return JSON.parse(JSON.stringify(DEMO_NOTICES));
+    if (action === 'getAppHome') return {
+      options: FALLBACK_OPTIONS,
+      profile: { name: '데모', agency: '본사', uploadBlog: '본인 블로그', blogUrl: '', testDriveUrl: '', needsProfile: false },
+      completedPosts: JSON.parse(JSON.stringify(DEMO_HOME_POSTS)),
+      skinRequests: [],
+    };
+    if (action === 'getCampaignScore') return { participates: true, scoreText: '내 점수 : 8점\n현재 순위 : 3위\n\n일반 포스트 4건 · 4점\n출고후기 2건 · 4점\n\n점수는 매주 금요일 갱신됩니다.' };
+    if (action === 'getMyPosts') return JSON.parse(JSON.stringify(DEMO_MY_POSTS));
+    if (action === 'getUploadContents') return JSON.parse(JSON.stringify(DEMO_UPLOADS));
+    return null;
+  }
+
+  function loadAgencies() {
+    $('agency').innerHTML = '<option value="본사">본사</option>';
+    $('agency').value = '본사';
+  }
+
+  function renderSkinRequests() {}
+  function renderCachedSkinRequests() {}
+  function updateSkinRequestHome() {}
+
+  function saveSession(u) { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ name: u.name, agency: u.agency, loggedAt: u.loggedAt })); } catch (e) {} }
+  function readSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { return null; } }
+  function showCampaignDone() {
+    let isDone = false;
+    try { isDone = localStorage.getItem(CAMPAIGN_DONE_KEY) === '1'; } catch (e) {}
+    $('campaignDone').style.display = isDone ? 'grid' : 'none';
+    $('campaignForm').style.display = isDone ? 'none' : 'grid';
+  }
+  function openCampaignApplication() { openPage('campaignPage'); }
+  function logout() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    state.user = null;
+    $('homeScreen').classList.remove('active');
+    $('authScreen').classList.add('active');
+    closeDrawer();
+    showStatus('');
+  }
+
+  async function demoSend(button, statusId, idleText, sendingText) {
+    button.disabled = true;
+    button.textContent = '제출 중...';
+    setPageStatus(statusId, sendingText);
+    await demoDelay(1200);
+    setPageStatus(statusId, DEMO_MSG, 'warn');
+    button.disabled = false;
+    button.textContent = idleText;
+  }
+  async function requestBlogDraft() {
+    if (state.requestSubmitting) return;
+    state.requestSubmitting = true;
+    await demoSend($('requestSubmitBtn'), 'requestStatus', '요청하기', '정보를 제출하는 중입니다.');
+    state.requestSubmitting = false;
+  }
+  async function submitRenaultDraft() {
+    await demoSend(document.querySelector('#renaultDraftPage .primary'), 'renaultDraftStatus', '요청하기', '정보를 제출하는 중입니다.');
+  }
+  async function submitCampaign() {
+    await demoSend(document.querySelector('#campaignForm .primary'), 'campaignStatus', '참여 신청', '신청 정보를 제출하는 중입니다.');
+  }
+  async function saveMyInfo() {
+    await demoSend(document.querySelector('#profilePage .primary'), 'profileStatus', '저장하고 시작', '저장 중입니다.');
+  }
+</script>
+</body>
+</html>
